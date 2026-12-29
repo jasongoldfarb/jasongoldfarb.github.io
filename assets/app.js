@@ -6,11 +6,14 @@
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
   ];
 
+  const TAB_VIEWS = ["projects", "posts", "teaching"];
+
   const state = {
     data: null,
     previewAll: new URLSearchParams(window.location.search).get("preview") === "all",
     activeView: "projects",
-    activeCategory: "All"
+    activeCategory: "All",
+    expandedIds: new Set()
   };
 
   function el(tag, className, text) {
@@ -91,6 +94,15 @@
     return (state.data && state.data.archive) || [];
   }
 
+  function getFeaturedSeriesLimit() {
+    if (state.previewAll) {
+      const override = Number(new URLSearchParams(window.location.search).get("limit"));
+      if (Number.isInteger(override) && override > 0) return override;
+    }
+    const raw = state.data && state.data.settings && state.data.settings.featuredSeriesLimit;
+    return Number.isInteger(raw) && raw > 0 ? raw : 3;
+  }
+
   function collectAllPosts() {
     const entries = [];
 
@@ -100,16 +112,18 @@
         const isLive = post.status === "live" && isHttpsUrl(post.linkedinUrl);
         if (!state.previewAll && (!isLive || staged)) return;
         entries.push({
+          rowId: "",
           sortDate: post.publishedDate || series.completedDate || "",
           displayDate: formatIsoDate(post.publishedDate),
-          eyebrow: series.seriesLabel + " · Part " + pad2(post.part) + " · " + series.category,
+          eyebrow: (series.seriesLabel + " · Part " + pad2(post.part) + " · " + series.category).toUpperCase(),
           category: series.category,
           title: post.title,
           summary: post.summary,
           linkedinUrl: isLive ? post.linkedinUrl : "",
-          repoAssetLabel: post.repoAssetLabel || "View Repository",
-          repoAssetUrl: post.repoAssetUrl || series.repoUrl,
-          parentId: series.id,
+          externalLabel: post.repoAssetLabel || "View Repository",
+          externalUrl: post.repoAssetUrl || series.repoUrl,
+          preferExternalPrimary: false,
+          projectTargetId: series.id,
           staged: staged || !isLive
         });
       });
@@ -118,33 +132,37 @@
     getVisibleStandalone().forEach(function (item) {
       if (!isHttpsUrl(item.linkedinUrl)) return;
       entries.push({
+        rowId: "",
         sortDate: item.publishedDate || "",
         displayDate: item.displayDate,
-        eyebrow: item.eyebrowLabel + " · " + item.category,
+        eyebrow: (item.eyebrowLabel + " · " + item.category).toUpperCase(),
         category: item.category,
         title: item.linkedinPostTitle || item.title,
         summary: item.linkedinPostSummary || item.subtitle,
         linkedinUrl: item.linkedinUrl,
-        repoAssetLabel: "Walkthrough Repo",
-        repoAssetUrl: item.repoUrl,
-        parentId: item.id,
+        externalLabel: "Walkthrough Repo",
+        externalUrl: item.repoUrl,
+        preferExternalPrimary: false,
+        projectTargetId: item.id,
         staged: !isStandalonePublished(item)
       });
     });
 
     getWritingItems().forEach(function (item) {
-      if (!isHttpsUrl(item.linkedinUrl)) return;
+      if (!isHttpsUrl(item.linkedinUrl) && !isHttpsUrl(item.externalUrl)) return;
       entries.push({
+        rowId: item.id,
         sortDate: item.sortDate || "",
         displayDate: item.displayDate || item.badge,
         eyebrow: (item.badge + " · " + item.category).toUpperCase(),
         category: item.category,
         title: item.title,
         summary: item.summary,
-        linkedinUrl: item.linkedinUrl,
-        repoAssetLabel: item.externalLabel || "",
-        repoAssetUrl: item.externalUrl || "",
-        parentId: item.id,
+        linkedinUrl: item.linkedinUrl || "",
+        externalLabel: item.externalLabel || "",
+        externalUrl: item.externalUrl || "",
+        preferExternalPrimary: isHttpsUrl(item.externalUrl),
+        projectTargetId: "",
         staged: false
       });
     });
@@ -241,6 +259,36 @@
     return row;
   }
 
+  function attachDisclosureToggle(card, itemId, labelCollapsed, labelExpanded, detailsEl) {
+    const isExpanded = state.expandedIds.has(itemId);
+    const detailsId = "details-" + itemId;
+    detailsEl.id = detailsId;
+    detailsEl.hidden = !isExpanded;
+
+    const btn = el(
+      "button",
+      "details-toggle-btn",
+      isExpanded ? labelExpanded + " \u25B4" : labelCollapsed + " \u25BE"
+    );
+    btn.type = "button";
+    btn.setAttribute("aria-expanded", String(isExpanded));
+    btn.setAttribute("aria-controls", detailsId);
+
+    btn.addEventListener("click", function () {
+      const next = !state.expandedIds.has(itemId);
+      if (next) {
+        state.expandedIds.add(itemId);
+      } else {
+        state.expandedIds.delete(itemId);
+      }
+      detailsEl.hidden = !next;
+      btn.setAttribute("aria-expanded", String(next));
+      btn.textContent = next ? labelExpanded + " \u25B4" : labelCollapsed + " \u25BE";
+    });
+
+    return btn;
+  }
+
   function buildSeriesCard(item, index, total) {
     const staged = !isSeriesCompleteAndPublished(item);
     const card = el("article", "dossier-card" + (staged ? " is-staged" : ""));
@@ -273,13 +321,16 @@
 
     card.appendChild(el("h3", "card-title", item.title));
     card.appendChild(el("p", "card-subtitle", item.subtitle));
-    card.appendChild(el("hr", "card-divider"));
 
-    // Takeaway callout card
+    const stackRow = buildStackRow(item.stack);
+    if (stackRow) card.appendChild(stackRow);
+
+    // Collapsible deep details drawer (Key findings, full part summaries, secondary docs, scope note)
+    const details = el("div", "card-details");
+
     const takeaway = buildTakeawayBox(item.takeawayHeading, item.highlights);
-    if (takeaway) card.appendChild(takeaway);
+    if (takeaway) details.appendChild(takeaway);
 
-    // Numbered LinkedIn series posts
     if (Array.isArray(item.posts) && item.posts.length > 0) {
       const postsWrap = el("div", "series-posts");
       postsWrap.appendChild(
@@ -317,25 +368,53 @@
       });
 
       postsWrap.appendChild(ul);
-      card.appendChild(postsWrap);
+      details.appendChild(postsWrap);
     }
 
-    const stackRow = buildStackRow(item.stack);
-    if (stackRow) card.appendChild(stackRow);
-
-    // Actions row
-    const actions = el("div", "card-actions");
-    actions.appendChild(externalLink(item.repoUrl, "View GitHub Repository \u2197", "btn-primary"));
-    (item.secondaryLinks || []).forEach(function (lnk) {
-      if (isHttpsUrl(lnk.url)) {
-        actions.appendChild(externalLink(lnk.url, lnk.label + " \u2197", "secondary-link"));
-      }
-    });
-    card.appendChild(actions);
+    if (Array.isArray(item.secondaryLinks) && item.secondaryLinks.length > 0) {
+      const extra = el("div", "details-extra-links");
+      extra.appendChild(el("span", "details-extra-label", "Notebooks & Docs:"));
+      item.secondaryLinks.forEach(function (lnk) {
+        if (isHttpsUrl(lnk.url)) {
+          extra.appendChild(externalLink(lnk.url, lnk.label + " \u2197", "secondary-link"));
+        }
+      });
+      details.appendChild(extra);
+    }
 
     if (item.scopeNote) {
-      card.appendChild(el("p", "scope-note", item.scopeNote));
+      details.appendChild(el("p", "scope-note", item.scopeNote));
     }
+
+    // Always-visible compact action bar (Repo CTA + quick Part links + disclosure toggle)
+    const actionsBar = el("div", "card-actions-bar");
+    const quickActions = el("div", "card-actions");
+    quickActions.appendChild(externalLink(item.repoUrl, "View Repo \u2197", "btn-primary"));
+
+    (item.posts || []).forEach(function (post) {
+      if (post.status === "live" && isHttpsUrl(post.linkedinUrl)) {
+        quickActions.appendChild(
+          externalLink(post.linkedinUrl, "Part " + post.part + " \u2197", "secondary-link")
+        );
+      } else if (isHttpsUrl(post.repoAssetUrl)) {
+        quickActions.appendChild(
+          externalLink(post.repoAssetUrl, "Part " + post.part + " Code \u2197", "secondary-link")
+        );
+      }
+    });
+
+    const toggleBtn = attachDisclosureToggle(
+      card,
+      item.id,
+      "Findings & parts",
+      "Hide details",
+      details
+    );
+
+    actionsBar.appendChild(quickActions);
+    actionsBar.appendChild(toggleBtn);
+    card.appendChild(actionsBar);
+    card.appendChild(details);
 
     return card;
   }
@@ -370,10 +449,14 @@
 
     card.appendChild(el("h3", "card-title", item.title));
     card.appendChild(el("p", "card-subtitle", item.subtitle));
-    card.appendChild(el("hr", "card-divider"));
 
+    const stackRow = buildStackRow(item.stack);
+    if (stackRow) card.appendChild(stackRow);
+
+    // Collapsible deep details drawer
+    const details = el("div", "card-details");
     const takeaway = buildTakeawayBox(item.takeawayHeading, item.highlights);
-    if (takeaway) card.appendChild(takeaway);
+    if (takeaway) details.appendChild(takeaway);
 
     if (isHttpsUrl(item.linkedinUrl)) {
       const postsWrap = el("div", "series-posts");
@@ -399,144 +482,42 @@
       li.appendChild(body);
       ul.appendChild(li);
       postsWrap.appendChild(ul);
-      card.appendChild(postsWrap);
+      details.appendChild(postsWrap);
     }
 
-    const stackRow = buildStackRow(item.stack);
-    if (stackRow) card.appendChild(stackRow);
+    if (item.scopeNote) {
+      details.appendChild(el("p", "scope-note", item.scopeNote));
+    }
 
-    const actions = el("div", "card-actions");
-    actions.appendChild(externalLink(item.repoUrl, "View GitHub Repository \u2197", "btn-primary"));
+    // Always-visible compact action bar
+    const actionsBar = el("div", "card-actions-bar");
+    const quickActions = el("div", "card-actions");
+    quickActions.appendChild(externalLink(item.repoUrl, "View Repo \u2197", "btn-primary"));
+    if (isHttpsUrl(item.linkedinUrl)) {
+      quickActions.appendChild(
+        externalLink(item.linkedinUrl, "Read on LinkedIn \u2197", "secondary-link")
+      );
+    }
     (item.secondaryLinks || []).forEach(function (lnk) {
       if (isHttpsUrl(lnk.url)) {
-        actions.appendChild(externalLink(lnk.url, lnk.label + " \u2197", "secondary-link"));
+        quickActions.appendChild(externalLink(lnk.url, lnk.label + " \u2197", "secondary-link"));
       }
     });
-    card.appendChild(actions);
 
-    if (item.scopeNote) {
-      card.appendChild(el("p", "scope-note", item.scopeNote));
-    }
+    const toggleBtn = attachDisclosureToggle(
+      card,
+      item.id,
+      "Findings & details",
+      "Hide details",
+      details
+    );
+
+    actionsBar.appendChild(quickActions);
+    actionsBar.appendChild(toggleBtn);
+    card.appendChild(actionsBar);
+    card.appendChild(details);
 
     return card;
-  }
-
-  function buildArchiveCard(item) {
-    const card = el("article", "archive-card");
-    card.id = item.id;
-
-    const top = el("div");
-    const chrome = el("div", "archive-chrome");
-    chrome.appendChild(el("span", "archive-badge", item.badge));
-    chrome.appendChild(el("span", "archive-date", item.displayDate));
-    top.appendChild(chrome);
-
-    top.appendChild(el("h3", "archive-title", item.title));
-    top.appendChild(el("p", "archive-summary", item.summary));
-    card.appendChild(top);
-
-    const footer = el("div", "archive-footer");
-    const stackRow = buildStackRow(item.stack);
-    if (stackRow) footer.appendChild(stackRow);
-    footer.appendChild(externalLink(item.repoUrl, "View Repository \u2197", "archive-link"));
-    if (item.scopeNote) {
-      footer.appendChild(el("p", "archive-scope", item.scopeNote));
-    }
-    card.appendChild(footer);
-
-    return card;
-  }
-
-  function renderFilters() {
-    const filterBar = document.getElementById("filter-bar");
-    const categories = [];
-    const seen = new Set();
-
-    getVisibleSeries().forEach(function (s) {
-      if (s.category && !seen.has(s.category)) {
-        seen.add(s.category);
-        categories.push(s.category);
-      }
-    });
-    getVisibleStandalone().forEach(function (s) {
-      if (s.category && !seen.has(s.category)) {
-        seen.add(s.category);
-        categories.push(s.category);
-      }
-    });
-    getWritingItems().forEach(function (w) {
-      if (w.category && !seen.has(w.category)) {
-        seen.add(w.category);
-        categories.push(w.category);
-      }
-    });
-
-    if (categories.length < 2) {
-      filterBar.hidden = true;
-      state.activeCategory = "All";
-      return;
-    }
-
-    filterBar.hidden = false;
-    filterBar.textContent = "";
-
-    ["All"].concat(categories).forEach(function (cat) {
-      const btn = el(
-        "button",
-        "filter-pill" + (state.activeCategory === cat ? " is-active" : ""),
-        cat
-      );
-      btn.type = "button";
-      btn.setAttribute("aria-pressed", String(state.activeCategory === cat));
-      btn.addEventListener("click", function () {
-        state.activeCategory = cat;
-        renderContent();
-      });
-      filterBar.appendChild(btn);
-    });
-  }
-
-  function matchesCategory(item) {
-    return state.activeCategory === "All" || item.category === state.activeCategory;
-  }
-
-  function buildWritingRow(item) {
-    const row = el("article", "ledger-row");
-    row.id = item.id;
-    row.appendChild(el("div", "ledger-date", item.displayDate || item.badge));
-
-    const body = el("div", "post-body");
-    body.appendChild(el("div", "ledger-eyebrow", (item.badge + " · " + item.category).toUpperCase()));
-    body.appendChild(el("h3", "ledger-title", item.title));
-    body.appendChild(el("p", "ledger-summary", item.summary));
-
-    const actions = el("div", "post-actions");
-    if (isHttpsUrl(item.externalUrl)) {
-      actions.appendChild(
-        externalLink(item.externalUrl, (item.externalLabel || "Read Article") + " \u2197", "post-link-primary")
-      );
-    }
-    if (isHttpsUrl(item.linkedinUrl)) {
-      actions.appendChild(
-        externalLink(
-          item.linkedinUrl,
-          "Read on LinkedIn \u2197",
-          isHttpsUrl(item.externalUrl) ? "post-link-secondary" : "post-link-primary"
-        )
-      );
-    }
-    body.appendChild(actions);
-    row.appendChild(body);
-    return row;
-  }
-
-  function getFeaturedSeriesLimit() {
-    if (state.previewAll) {
-      const override = Number(new URLSearchParams(window.location.search).get("limit"));
-      if (Number.isInteger(override) && override > 0) return override;
-    }
-    const raw = state.data && state.data.settings && state.data.settings.featuredSeriesLimit;
-    return Number.isInteger(raw) && raw > 0 ? raw : 3;
   }
 
   function buildEarlierSeriesRow(item) {
@@ -622,11 +603,102 @@
     return row;
   }
 
+  function buildArchiveCard(item) {
+    const card = el("article", "archive-card");
+    card.id = item.id;
+
+    const top = el("div");
+    const chrome = el("div", "archive-chrome");
+    chrome.appendChild(el("span", "archive-badge", item.badge));
+    chrome.appendChild(el("span", "archive-date", item.displayDate));
+    top.appendChild(chrome);
+
+    top.appendChild(el("h3", "archive-title", item.title));
+    top.appendChild(el("p", "archive-summary", item.summary));
+    card.appendChild(top);
+
+    const footer = el("div", "archive-footer");
+    const stackRow = buildStackRow(item.stack);
+    if (stackRow) footer.appendChild(stackRow);
+    footer.appendChild(externalLink(item.repoUrl, "View Repository \u2197", "archive-link"));
+    if (item.scopeNote) {
+      footer.appendChild(el("p", "archive-scope", item.scopeNote));
+    }
+    card.appendChild(footer);
+
+    return card;
+  }
+
+  function getActiveTabCategories() {
+    const categories = [];
+    const seen = new Set();
+    const add = function (cat) {
+      if (cat && !seen.has(cat)) {
+        seen.add(cat);
+        categories.push(cat);
+      }
+    };
+
+    if (state.activeView === "projects") {
+      getVisibleSeries().forEach(function (s) { add(s.category); });
+      getVisibleStandalone().forEach(function (s) { add(s.category); });
+    } else if (state.activeView === "posts") {
+      collectAllPosts().forEach(function (p) { add(p.category); });
+    }
+
+    return categories;
+  }
+
+  function renderFilters() {
+    const filterBar = document.getElementById("filter-bar");
+    const categories = getActiveTabCategories();
+
+    if (categories.length < 2) {
+      filterBar.hidden = true;
+      state.activeCategory = "All";
+      return;
+    }
+
+    if (state.activeCategory !== "All" && categories.indexOf(state.activeCategory) === -1) {
+      state.activeCategory = "All";
+    }
+
+    filterBar.hidden = false;
+    filterBar.textContent = "";
+
+    ["All"].concat(categories).forEach(function (cat) {
+      const btn = el(
+        "button",
+        "filter-pill" + (state.activeCategory === cat ? " is-active" : ""),
+        cat
+      );
+      btn.type = "button";
+      btn.setAttribute("aria-pressed", String(state.activeCategory === cat));
+      btn.addEventListener("click", function () {
+        state.activeCategory = cat;
+        renderContent();
+      });
+      filterBar.appendChild(btn);
+    });
+  }
+
+  function matchesCategory(item) {
+    return state.activeCategory === "All" || item.category === state.activeCategory;
+  }
+
+  function renderTabCounts() {
+    const totalProjects = getVisibleSeries().length + getVisibleStandalone().length;
+    const totalPosts = collectAllPosts().length;
+    const totalTeaching = getArchiveItems().length;
+
+    document.getElementById("projects-count").textContent = "(" + totalProjects + ")";
+    document.getElementById("posts-count").textContent = "(" + totalPosts + ")";
+    document.getElementById("teaching-count").textContent = "(" + totalTeaching + ")";
+  }
+
   function renderProjectsView() {
     const visibleSeries = getVisibleSeries().filter(matchesCategory);
     const visibleStandalone = getVisibleStandalone().filter(matchesCategory);
-    const visibleWriting = getWritingItems().filter(matchesCategory);
-    const archiveItems = state.activeCategory === "All" ? getArchiveItems() : [];
     const limit = getFeaturedSeriesLimit();
     let featuredCount = 0;
 
@@ -707,47 +779,16 @@
       standaloneCompact.hidden = true;
     }
 
-    // 3. Talks and Selected Writing
-    const writingSection = document.getElementById("writing-section");
-    const writingList = document.getElementById("writing-list");
-    writingList.textContent = "";
-    if (visibleWriting.length > 0) {
-      writingSection.hidden = false;
-      document.getElementById("writing-counter").textContent =
-        pad2(visibleWriting.length) + (visibleWriting.length === 1 ? " ITEM" : " ITEMS");
-      visibleWriting.forEach(function (item) {
-        writingList.appendChild(buildWritingRow(item));
-      });
-    } else {
-      writingSection.hidden = true;
-    }
-
-    // 4. Teaching & Course Archive (compact 2-column grid)
-    const archiveSection = document.getElementById("archive-section");
-    const archiveList = document.getElementById("archive-list");
-    archiveList.textContent = "";
-    if (archiveItems.length > 0) {
-      archiveSection.hidden = false;
-      document.getElementById("archive-counter").textContent =
-        pad2(archiveItems.length) + " ARCHIVES";
-      archiveItems.forEach(function (item) {
-        archiveList.appendChild(buildArchiveCard(item));
-      });
-    } else {
-      archiveSection.hidden = true;
-    }
-
     const empty = document.getElementById("empty-filter-state");
-    empty.hidden = visibleSeries.length + visibleStandalone.length + visibleWriting.length + archiveItems.length > 0;
+    empty.hidden = visibleSeries.length + visibleStandalone.length > 0;
   }
 
   function renderPostsView() {
     const allPosts = collectAllPosts();
     const filtered = allPosts.filter(matchesCategory);
 
-    document.getElementById("posts-count").textContent = "(" + allPosts.length + ")";
     document.getElementById("posts-ledger-counter").textContent =
-      pad2(filtered.length) + (filtered.length === 1 ? " POST" : " POSTS");
+      pad2(filtered.length) + (filtered.length === 1 ? " ITEM" : " ITEMS");
 
     const ledger = document.getElementById("posts-ledger");
     const empty = document.getElementById("empty-posts-state");
@@ -764,6 +805,7 @@
 
     filtered.forEach(function (post) {
       const row = el("article", "ledger-row");
+      if (post.rowId) row.id = post.rowId;
       row.appendChild(el("div", "ledger-date", post.displayDate));
 
       const body = el("div", "post-body");
@@ -772,71 +814,126 @@
       body.appendChild(el("p", "ledger-summary", post.summary));
 
       const actions = el("div", "post-actions");
-      if (isHttpsUrl(post.linkedinUrl)) {
+      if (post.preferExternalPrimary && isHttpsUrl(post.externalUrl)) {
         actions.appendChild(
-          externalLink(post.linkedinUrl, "Read on LinkedIn \u2197", "post-link-primary")
+          externalLink(post.externalUrl, (post.externalLabel || "Read Article") + " \u2197", "post-link-primary")
         );
+        if (isHttpsUrl(post.linkedinUrl)) {
+          actions.appendChild(
+            externalLink(post.linkedinUrl, "Read on LinkedIn \u2197", "post-link-secondary")
+          );
+        }
       } else {
-        actions.appendChild(el("span", "post-upcoming-pill", "Scheduled " + post.displayDate));
+        if (isHttpsUrl(post.linkedinUrl)) {
+          actions.appendChild(
+            externalLink(post.linkedinUrl, "Read on LinkedIn \u2197", "post-link-primary")
+          );
+        } else {
+          actions.appendChild(el("span", "post-upcoming-pill", "Scheduled " + post.displayDate));
+        }
+        if (isHttpsUrl(post.externalUrl)) {
+          actions.appendChild(
+            externalLink(post.externalUrl, (post.externalLabel || "Notebook") + " \u2197", "post-link-secondary")
+          );
+        }
       }
-      if (isHttpsUrl(post.repoAssetUrl)) {
-        actions.appendChild(
-          externalLink(post.repoAssetUrl, post.repoAssetLabel + " \u2197", "post-link-secondary")
-        );
-      }
-      if (post.parentId) {
-        const jump = el("a", "post-link-secondary", "View in hub");
-        jump.href = "#" + post.parentId;
+
+      if (post.projectTargetId) {
+        const jump = el("a", "post-link-secondary", "View in Projects");
+        jump.href = "#" + post.projectTargetId;
         jump.addEventListener("click", function (evt) {
           evt.preventDefault();
-          state.activeCategory = "All";
-          setActiveView("projects");
-          highlightTarget(post.parentId);
+          navigateToHash(post.projectTargetId, true);
         });
         actions.appendChild(jump);
       }
+
       body.appendChild(actions);
       row.appendChild(body);
       ledger.appendChild(row);
     });
   }
 
-  function setActiveView(view) {
+  function renderTeachingView() {
+    const archiveItems = getArchiveItems();
+    const archiveList = document.getElementById("archive-list");
+    archiveList.textContent = "";
+    document.getElementById("archive-counter").textContent =
+      pad2(archiveItems.length) + (archiveItems.length === 1 ? " ARCHIVE" : " ARCHIVES");
+    archiveItems.forEach(function (item) {
+      archiveList.appendChild(buildArchiveCard(item));
+    });
+  }
+
+  function setActiveView(view, options) {
+    if (TAB_VIEWS.indexOf(view) === -1) view = "projects";
+    const changed = state.activeView !== view;
     state.activeView = view;
-    const isProjects = view === "projects";
+    if (changed) {
+      state.activeCategory = "All";
+    }
 
-    const tabProjects = document.getElementById("tab-projects");
-    const tabPosts = document.getElementById("tab-posts");
-    const panelProjects = document.getElementById("panel-projects");
-    const panelPosts = document.getElementById("panel-posts");
+    TAB_VIEWS.forEach(function (v) {
+      const active = v === view;
+      const tab = document.getElementById("tab-" + v);
+      const panel = document.getElementById("panel-" + v);
+      if (tab) {
+        tab.classList.toggle("is-active", active);
+        tab.setAttribute("aria-selected", String(active));
+        tab.tabIndex = active ? 0 : -1;
+      }
+      if (panel) {
+        panel.hidden = !active;
+      }
+    });
 
-    tabProjects.classList.toggle("is-active", isProjects);
-    tabProjects.setAttribute("aria-selected", String(isProjects));
-    tabPosts.classList.toggle("is-active", !isProjects);
-    tabPosts.setAttribute("aria-selected", String(!isProjects));
-
-    panelProjects.hidden = !isProjects;
-    panelPosts.hidden = isProjects;
+    if (options && options.updateHash) {
+      const targetHash = view === "projects" ? "" : "#" + view;
+      const nextUrl = window.location.pathname + window.location.search + targetHash;
+      if (window.location.hash !== targetHash) {
+        window.history.replaceState(null, "", nextUrl);
+      }
+    }
 
     renderContent();
   }
 
   function renderContent() {
+    renderTabCounts();
     renderFilters();
     renderProjectsView();
     renderPostsView();
+    renderTeachingView();
   }
 
-  function highlightTarget(id) {
+  function findOwningViewForId(id) {
+    const hasProject =
+      getVisibleSeries().some(function (s) { return s.id === id; }) ||
+      getVisibleStandalone().some(function (s) { return s.id === id; });
+    if (hasProject) return "projects";
+
+    const hasWriting = getWritingItems().some(function (w) { return w.id === id; });
+    if (hasWriting) return "posts";
+
+    const hasArchive = getArchiveItems().some(function (a) { return a.id === id; });
+    if (hasArchive) return "teaching";
+
+    return null;
+  }
+
+  function highlightTarget(id, updateHash) {
     if (!id) return;
     const target = document.getElementById(id);
     if (!target) return;
+
     document.querySelectorAll(".is-highlighted").forEach(function (node) {
       node.classList.remove("is-highlighted");
     });
-    if (window.location.hash !== "#" + id) {
+
+    if (updateHash && window.location.hash !== "#" + id) {
       window.history.replaceState(null, "", window.location.pathname + window.location.search + "#" + id);
     }
+
     target.scrollIntoView({ behavior: "smooth", block: "start" });
     if (target.classList.contains("dossier-card") || target.classList.contains("ledger-row")) {
       target.classList.add("is-highlighted");
@@ -846,19 +943,57 @@
     }
   }
 
+  function navigateToHash(rawHash, updateHash) {
+    const id = String(rawHash || "").replace(/^#/, "");
+    if (!id) {
+      setActiveView("projects");
+      return;
+    }
+
+    if (TAB_VIEWS.indexOf(id) !== -1) {
+      setActiveView(id, { updateHash: Boolean(updateHash) });
+      return;
+    }
+
+    const ownerView = findOwningViewForId(id);
+    if (!ownerView) return;
+
+    if (ownerView === "projects") {
+      state.expandedIds.add(id);
+    }
+    state.activeCategory = "All";
+    setActiveView(ownerView, { updateHash: false });
+
+    window.requestAnimationFrame(function () {
+      highlightTarget(id, Boolean(updateHash));
+    });
+  }
+
   function bindEvents() {
-    document.querySelectorAll(".tab-btn").forEach(function (btn) {
+    const tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+
+    tabs.forEach(function (btn, idx) {
       btn.addEventListener("click", function () {
-        setActiveView(btn.dataset.view);
+        setActiveView(btn.dataset.view, { updateHash: true });
+      });
+
+      btn.addEventListener("keydown", function (evt) {
+        let nextIdx = null;
+        if (evt.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
+        else if (evt.key === "ArrowLeft") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+        else if (evt.key === "Home") nextIdx = 0;
+        else if (evt.key === "End") nextIdx = tabs.length - 1;
+
+        if (nextIdx !== null) {
+          evt.preventDefault();
+          tabs[nextIdx].focus();
+          setActiveView(tabs[nextIdx].dataset.view, { updateHash: true });
+        }
       });
     });
 
     window.addEventListener("hashchange", function () {
-      const id = window.location.hash.replace(/^#/, "");
-      if (id) {
-        if (state.activeView !== "projects") setActiveView("projects");
-        highlightTarget(id);
-      }
+      navigateToHash(window.location.hash, false);
     });
   }
 
@@ -875,11 +1010,8 @@
         renderPreviewBanner();
         renderContent();
 
-        const initialHash = window.location.hash.replace(/^#/, "");
-        if (initialHash) {
-          window.requestAnimationFrame(function () {
-            highlightTarget(initialHash);
-          });
+        if (window.location.hash) {
+          navigateToHash(window.location.hash, false);
         }
       })
       .catch(function (err) {

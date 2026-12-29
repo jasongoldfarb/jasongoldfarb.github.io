@@ -297,7 +297,7 @@
       "id": "human-in-the-loop-oversight",
       "badge": "LinkedIn Essay",
       "category": "Model Validation",
-      "displayDate": "2025",
+      "displayDate": "Dec 2025",
       "sortDate": "2025-12-01",
       "title": "Why Human-in-the-Loop Oversight Still Matters in Automated AI Systems",
       "summary": "Lessons from a real-world automated account suspension on why headline accuracy is never enough without model context and clear human escalation paths.",

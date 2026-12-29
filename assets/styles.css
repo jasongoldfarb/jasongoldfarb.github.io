@@ -71,7 +71,7 @@ button:focus-visible {
 .page {
   max-width: var(--max-width);
   margin: 0 auto;
-  padding: 3rem clamp(1.25rem, 6.5vw, 3.25rem) 4rem;
+  padding: 1.85rem clamp(1.25rem, 6.5vw, 3.25rem) 3.25rem;
 }
 
 /* Preview Banner (visible only with ?preview=all) */
@@ -111,11 +111,11 @@ button:focus-visible {
 /* Slim LinkedIn Continuity Banner */
 .hero-banner {
   width: 100%;
-  height: clamp(118px, 16.5vw, 168px);
+  height: clamp(96px, 12.5vw, 128px);
   border-radius: var(--radius-card);
   border: 1px solid var(--border);
   overflow: hidden;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.15rem;
   background-color: var(--ink-dark);
 }
 
@@ -197,7 +197,7 @@ button:focus-visible {
 .hairline {
   border: 0;
   border-top: 1px solid var(--border);
-  margin: 1.35rem 0 1.45rem;
+  margin: 1rem 0 1.05rem;
 }
 
 /* Compact Rounded White About Card */
@@ -205,23 +205,23 @@ button:focus-visible {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
-  padding: 1.15rem 1.4rem;
-  margin-bottom: 1.85rem;
+  padding: 0.95rem 1.25rem;
+  margin-bottom: 1.35rem;
 }
 
 .about-heading {
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.07em;
   color: var(--ink-dark);
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.3rem;
 }
 
 .about-text {
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   color: var(--ink-muted);
-  line-height: 1.6;
+  line-height: 1.55;
 }
 
 /* View Switcher Tabs & Topic Filters */
@@ -230,10 +230,10 @@ button:focus-visible {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.85rem 1.25rem;
+  gap: 0.75rem 1.25rem;
   border-bottom: 1px solid var(--border);
-  padding-bottom: 0.65rem;
-  margin-bottom: 2rem;
+  padding-bottom: 0.6rem;
+  margin-bottom: 1.5rem;
 }
 
 .tab-group {
@@ -246,17 +246,18 @@ button:focus-visible {
   appearance: none;
   background: transparent;
   border: 0;
-  padding: 0.35rem 0 0.55rem;
-  margin-bottom: -0.72rem;
+  padding: 0.3rem 0 0.5rem;
+  margin-bottom: -0.66rem;
   border-bottom: 2px solid transparent;
   font-family: inherit;
-  font-size: 0.92rem;
+  font-size: 0.91rem;
   font-weight: 600;
   color: var(--ink-muted);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.35rem;
+  white-space: nowrap;
   transition: color 140ms ease, border-color 140ms ease;
 }
 
@@ -315,7 +316,7 @@ button:focus-visible {
 
 /* Section Headers */
 .content-section {
-  margin-bottom: 2.65rem;
+  margin-bottom: 2.1rem;
 }
 
 .content-section:last-child {
@@ -331,9 +332,9 @@ button:focus-visible {
   align-items: baseline;
   justify-content: space-between;
   gap: 1rem;
-  padding-bottom: 0.55rem;
+  padding-bottom: 0.45rem;
   border-bottom: 1px solid var(--border);
-  margin-bottom: 1.25rem;
+  margin-bottom: 1rem;
 }
 
 .section-title {
@@ -396,11 +397,11 @@ button:focus-visible {
   padding-left: 0.75rem;
 }
 
-/* Editorial Dossier Cards */
+/* Editorial Dossier Cards (Compact by default + Expandable Details Drawer) */
 .dossier-stack {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.1rem;
 }
 
 .dossier-stack[hidden],
@@ -412,7 +413,7 @@ button:focus-visible {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
-  padding: 1.6rem 1.7rem;
+  padding: 1.3rem 1.45rem;
   scroll-margin-top: 1.5rem;
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
@@ -494,16 +495,29 @@ button:focus-visible {
 }
 
 .card-subtitle {
-  margin-top: 0.45rem;
-  font-size: 0.94rem;
+  margin-top: 0.35rem;
+  margin-bottom: 0.85rem;
+  font-size: 0.92rem;
   color: var(--ink-muted);
-  line-height: 1.56;
+  line-height: 1.52;
 }
 
-.card-divider {
-  border: 0;
-  border-top: 1px solid var(--border);
-  margin: 1.15rem 0;
+/* Stack Tags */
+.stack-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.95rem;
+}
+
+.stack-tag {
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 0.16rem 0.62rem;
 }
 
 /* Takeaway Callout Box (Nested Carousel Card) */
@@ -655,30 +669,20 @@ button:focus-visible {
   padding: 0.1rem 0.55rem;
 }
 
-/* Stack Tags */
-.stack-row {
+/* Compact Card Action Bar + Expandable Disclosure Drawer */
+.card-actions-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-bottom: 1.15rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
 }
 
-.stack-tag {
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: var(--ink-muted);
-  background: var(--bg-canvas);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  padding: 0.18rem 0.65rem;
-}
-
-/* Card Footer Actions & Scope Caveat */
 .card-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.65rem 1rem;
+  gap: 0.55rem 0.9rem;
 }
 
 .btn-primary {
@@ -689,8 +693,8 @@ button:focus-visible {
   color: var(--bg-card);
   border: 1px solid var(--primary);
   border-radius: 7px;
-  padding: 0.48rem 0.95rem;
-  font-size: 0.84rem;
+  padding: 0.42rem 0.85rem;
+  font-size: 0.82rem;
   font-weight: 700;
   text-decoration: none;
   transition: opacity 140ms ease;
@@ -702,7 +706,7 @@ button:focus-visible {
 }
 
 .secondary-link {
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 600;
   color: var(--primary);
 }
@@ -712,9 +716,60 @@ button:focus-visible {
   text-decoration: none;
 }
 
+.details-toggle-btn {
+  appearance: none;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 0.4rem 0.78rem;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--primary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+  transition: border-color 140ms ease, color 140ms ease;
+}
+
+.details-toggle-btn:hover,
+.details-toggle-btn[aria-expanded="true"] {
+  border-color: var(--primary);
+  color: var(--ink-dark);
+}
+
+.card-details {
+  margin-top: 1.05rem;
+  padding-top: 1.05rem;
+  border-top: 1px solid var(--border);
+}
+
+.card-details[hidden] {
+  display: none;
+}
+
+.details-extra-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.95rem;
+  font-size: 0.82rem;
+}
+
+.details-extra-label {
+  font-size: 0.73rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
 .scope-note {
-  margin-top: 1rem;
-  padding-top: 0.8rem;
+  margin-top: 0.9rem;
+  padding-top: 0.75rem;
   border-top: 1px solid var(--border);
   font-size: 0.79rem;
   color: var(--ink-muted);
@@ -909,20 +964,33 @@ button:focus-visible {
 /* Responsive Breakpoints */
 @media (max-width: 680px) {
   .page {
-    padding: 1.5rem 1.1rem 3rem;
+    padding: 1.25rem 1rem 2.75rem;
   }
 
   .hero-banner {
-    height: 112px;
-    margin-bottom: 1.25rem;
+    height: 96px;
+    margin-bottom: 1rem;
   }
 
   .hero-banner img {
     object-position: 78% center;
   }
 
+  .tab-group {
+    gap: 1rem;
+  }
+
+  .tab-btn {
+    font-size: 0.85rem;
+  }
+
   .dossier-card {
-    padding: 1.25rem 1.15rem;
+    padding: 1.15rem 1.1rem;
+  }
+
+  .details-toggle-btn {
+    width: 100%;
+    justify-content: center;
   }
 
   .post-row,

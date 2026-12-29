@@ -58,8 +58,8 @@
       <p class="about-text" id="about-text">I have spent more than 13 years in data science building reusable Python pipelines, testing whether models actually hold up, and mentoring students and analysts along the way. Trained in Applied Statistics (and co-inventor on 7 U.S. patents), I use this site to share my finished open-source projects, talks, and LinkedIn write-ups.</p>
     </section>
 
-    <nav class="view-bar" aria-label="Portfolio views">
-      <div class="tab-group" role="tablist" aria-label="Browse by">
+    <nav class="view-bar" aria-label="Portfolio sections">
+      <div class="tab-group" role="tablist" aria-label="Browse portfolio">
         <button
           type="button"
           class="tab-btn is-active"
@@ -67,9 +67,10 @@
           role="tab"
           aria-selected="true"
           aria-controls="panel-projects"
+          tabindex="0"
           data-view="projects"
         >
-          Series &amp; Projects
+          Projects <span class="tab-count" id="projects-count"></span>
         </button>
         <button
           type="button"
@@ -78,9 +79,22 @@
           role="tab"
           aria-selected="false"
           aria-controls="panel-posts"
+          tabindex="-1"
           data-view="posts"
         >
-          All Posts <span class="tab-count" id="posts-count"></span>
+          Posts &amp; Talks <span class="tab-count" id="posts-count"></span>
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          id="tab-teaching"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-teaching"
+          tabindex="-1"
+          data-view="teaching"
+        >
+          Teaching <span class="tab-count" id="teaching-count"></span>
         </button>
       </div>
       <div class="filter-bar" id="filter-bar" aria-label="Filter by topic" hidden></div>
@@ -112,33 +126,27 @@
           <div id="standalone-compact-list" class="posts-ledger" hidden></div>
         </section>
 
-        <section id="writing-section" class="content-section" aria-labelledby="writing-heading" hidden>
-          <div class="section-header">
-            <h2 id="writing-heading" class="section-title">Talks and Selected Writing</h2>
-            <span id="writing-counter" class="section-counter"></span>
-          </div>
-          <div id="writing-list" class="posts-ledger"></div>
-        </section>
-
-        <section id="archive-section" class="content-section" aria-labelledby="archive-heading" hidden>
-          <div class="section-header">
-            <h2 id="archive-heading" class="section-title">Teaching and Course Archive</h2>
-            <span id="archive-counter" class="section-counter"></span>
-          </div>
-          <div id="archive-list" class="archive-grid"></div>
-        </section>
-
         <p id="empty-filter-state" class="empty-state" hidden>No published projects match the selected topic.</p>
       </div>
 
       <div id="panel-posts" role="tabpanel" aria-labelledby="tab-posts" hidden>
         <section class="content-section" aria-labelledby="all-posts-heading">
           <div class="section-header">
-            <h2 id="all-posts-heading" class="section-title">Published LinkedIn Posts</h2>
+            <h2 id="all-posts-heading" class="section-title">Posts, Essays, and Talks</h2>
             <span id="posts-ledger-counter" class="section-counter"></span>
           </div>
           <div id="posts-ledger" class="posts-ledger"></div>
-          <p id="empty-posts-state" class="empty-state" hidden>No published LinkedIn posts match the current filter.</p>
+          <p id="empty-posts-state" class="empty-state" hidden>No published posts match the current filter.</p>
+        </section>
+      </div>
+
+      <div id="panel-teaching" role="tabpanel" aria-labelledby="tab-teaching" hidden>
+        <section id="archive-section" class="content-section" aria-labelledby="archive-heading">
+          <div class="section-header">
+            <h2 id="archive-heading" class="section-title">Teaching and Course Archive</h2>
+            <span id="archive-counter" class="section-counter"></span>
+          </div>
+          <div id="archive-list" class="archive-grid"></div>
         </section>
       </div>
 
