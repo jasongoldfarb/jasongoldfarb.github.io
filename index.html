@@ -3,189 +3,155 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jason Goldfarb — Applied Data Science &amp; ML Validation</title>
-  <meta name="description" content="Applied data science portfolio hub by Jason Goldfarb — model validation, tabular + NLP, optimization, and time-series forecasting." />
-  <meta property="og:title" content="Jason Goldfarb — Applied Data Science & ML Validation" />
-  <meta property="og:description" content="Model validation audits, applied tabular + NLP labs, OR-Tools optimization, and time-series forecasting projects." />
-  <meta property="og:url" content="https://jasongoldfarb.github.io" />
+  <title>Jason Goldfarb, Ph.D. | Reusable ML Frameworks, Model Rigor, and AI/ML Enablement</title>
+  <meta name="description" content="Portfolio hub of Jason Goldfarb, Ph.D., Lead Data Scientist (13+ years, 7 issued U.S. patents). Reusable Python ML frameworks, model risk rigor, AutoML benchmarks, and LinkedIn series." />
+  <link rel="canonical" href="https://jasongoldfarb.github.io/" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+
+  <!-- OpenGraph / LinkedIn Link Preview -->
   <meta property="og:type" content="website" />
-  <style>
-    :root {
-      --bg: #F7F5F0;
-      --surface: #FFFFFF;
-      --primary: #2F5D7E;
-      --accent: #C76F52;
-      --text: #1E2428;
-      --muted: #5A646B;
-      --border: #E2DDD3;
-    }
+  <meta property="og:url" content="https://jasongoldfarb.github.io/" />
+  <meta property="og:title" content="Jason Goldfarb, Ph.D. | Reusable ML Frameworks & Model Rigor" />
+  <meta property="og:description" content="Lead Data Scientist (13+ years, 7 issued U.S. patents). Reproducible Python ML systems, model risk management, AutoML benchmarks, and LinkedIn series." />
+  <meta property="og:image" content="https://jasongoldfarb.github.io/assets/og-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Jason Goldfarb, Ph.D. Reusable ML Frameworks, Model Rigor, and AI/ML Enablement Portfolio Hub" />
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Jason Goldfarb, Ph.D. | Reusable ML Frameworks & Model Rigor" />
+  <meta name="twitter:description" content="Lead Data Scientist (13+ years, 7 issued U.S. patents). Reusable Python ML systems, model validation rigor, and LinkedIn series." />
+  <meta name="twitter:image" content="https://jasongoldfarb.github.io/assets/og-card.png" />
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      padding: 3rem 1.5rem;
-    }
-
-    .container { max-width: 820px; margin: 0 auto; }
-
-    header {
-      border-bottom: 2px solid var(--primary);
-      padding-bottom: 1.5rem;
-      margin-bottom: 2.5rem;
-    }
-
-    h1 {
-      font-size: 2rem;
-      color: var(--primary);
-      letter-spacing: -0.02em;
-    }
-
-    .subtitle {
-      color: var(--muted);
-      margin-top: 0.4rem;
-      font-size: 1.05rem;
-    }
-
-    .links {
-      margin-top: 1rem;
-      display: flex;
-      gap: 1.25rem;
-      font-size: 0.95rem;
-    }
-
-    .links a {
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 600;
-    }
-
-    .links a:hover { text-decoration: underline; }
-
-    h2 {
-      font-size: 1.15rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--primary);
-      margin-bottom: 1.25rem;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 1.25rem;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-top: 4px solid var(--primary);
-      border-radius: 6px;
-      padding: 1.25rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .card.upcoming { border-top-color: var(--accent); }
-
-    .card-tag {
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--accent);
-      margin-bottom: 0.4rem;
-    }
-
-    .card h3 { font-size: 1.15rem; margin-bottom: 0.5rem; }
-    .card p { font-size: 0.92rem; color: var(--muted); margin-bottom: 1rem; }
-
-    .card a {
-      color: var(--primary);
-      font-weight: 600;
-      text-decoration: none;
-      font-size: 0.9rem;
-    }
-
-    .card a:hover { color: var(--accent); }
-
-    footer {
-      margin-top: 3rem;
-      padding-top: 1.25rem;
-      border-top: 1px solid var(--border);
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-  </style>
+  <link rel="stylesheet" href="assets/styles.css" />
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>Jason Goldfarb</h1>
-      <p class="subtitle">Applied Data Science, Model Validation &amp; Optimization</p>
-      <nav class="links">
-        <a href="https://github.com/jasongoldfarb">GitHub</a>
-        <a href="https://www.linkedin.com/in/jason-goldfarb">LinkedIn</a>
-      </nav>
+  <div class="page">
+    <div id="preview-banner" class="preview-banner" hidden></div>
+
+    <div class="hero-banner" aria-hidden="true">
+      <img src="assets/hero-banner.jpg" alt="" loading="eager" decoding="async" />
+    </div>
+
+    <header class="masthead" id="masthead">
+      <div class="masthead-top">
+        <h1 id="profile-name">Jason Goldfarb, Ph.D.</h1>
+        <nav class="profile-links" aria-label="External profiles">
+          <a id="profile-github" href="https://github.com/jasongoldfarb" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>
+          <a id="profile-linkedin" href="https://www.linkedin.com/in/jason-goldfarb" target="_blank" rel="noopener noreferrer">LinkedIn &#8599;</a>
+        </nav>
+      </div>
+      <div class="chrome-row">
+        <p class="eyebrow" id="profile-eyebrow">REUSABLE ML FRAMEWORKS · MODEL RIGOR · AI/ML ENABLEMENT</p>
+        <span class="chrome-counter" id="profile-label">7 U.S. PATENTS</span>
+      </div>
+      <p class="masthead-subtitle" id="profile-tagline">Lead Data Scientist with 13+ years translating ambiguous problems into reusable Python ML systems, model risk rigor, and team enablement.</p>
     </header>
 
-    <main>
-      <h2>Projects &amp; Series</h2>
-      <div class="grid">
-        <article class="card">
-          <div>
-            <div class="card-tag">Model Validation</div>
-            <h3>College Scorecard Audit</h3>
-            <p>Auditing AutoGluon and logistic regression error asymmetries and transfer-out rates across 1,856 schools.</p>
-          </div>
-          <a href="https://github.com/jasongoldfarb/college-scorecard-validation-audit">View Repo →</a>
-        </article>
+    <hr class="hairline" />
 
-        <article class="card">
-          <div>
-            <div class="card-tag">Tabular + NLP</div>
-            <h3>Yelp Tabular-Text Lab</h3>
-            <p>Polars, LightGBM, and TF-IDF vs. MiniLM under city and time-shift validation splits.</p>
-          </div>
-          <a href="https://github.com/jasongoldfarb/yelp-tabular-text-lab">View Repo →</a>
-        </article>
+    <section class="about-card" aria-labelledby="about-heading">
+      <h2 class="about-heading" id="about-heading">About</h2>
+      <p class="about-text" id="about-text">Lead Data Scientist with 13+ years across Claims Data Science, Innovation, AI/ML Enablement, and Model Risk Management (co-inventor on 7 issued U.S. patents). I architect modular Python ML frameworks, benchmark calibration, lift, and drift, and publish reproducible notebooks paired with concise LinkedIn write-ups.</p>
+    </section>
 
-        <article class="card">
-          <div>
-            <div class="card-tag">Fairness Simulation</div>
-            <h3>Admissions Validation Sandbox</h3>
-            <p>Simulating systemic fairness and context-aware human-review rules in fixed-capacity admissions.</p>
-          </div>
-          <a href="https://github.com/jasongoldfarb/admissions-validation-sandbox">View Repo →</a>
-        </article>
-
-        <article class="card upcoming">
-          <div>
-            <div class="card-tag">Q1 2027 · Optimization</div>
-            <h3>DiamondOps</h3>
-            <p>OR-Tools CP-SAT tournament scheduling with storm recovery and a FastAPI UI.</p>
-          </div>
-          <span>Launching Jan 26, 2027</span>
-        </article>
-
-        <article class="card upcoming">
-          <div>
-            <div class="card-tag">Q1 2027 · Time Series</div>
-            <h3>Forecasting Lab</h3>
-            <p>Applied time-series forecasting benchmark and reproducible notebook.</p>
-          </div>
-          <span>Launching Feb 16, 2027</span>
-        </article>
+    <nav class="view-bar" aria-label="Portfolio views">
+      <div class="tab-group" role="tablist" aria-label="Browse by">
+        <button
+          type="button"
+          class="tab-btn is-active"
+          id="tab-projects"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-projects"
+          data-view="projects"
+        >
+          Series &amp; Projects
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          id="tab-posts"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-posts"
+          data-view="posts"
+        >
+          All Posts <span class="tab-count" id="posts-count"></span>
+        </button>
       </div>
+      <div class="filter-bar" id="filter-bar" aria-label="Filter by topic" hidden></div>
+    </nav>
+
+    <main id="main-content">
+      <div id="panel-projects" role="tabpanel" aria-labelledby="tab-projects">
+        <section id="series-section" class="content-section" aria-labelledby="series-heading" hidden>
+          <div class="section-header">
+            <h2 id="series-heading" class="section-title">LinkedIn Series</h2>
+            <span id="series-counter" class="section-counter"></span>
+          </div>
+          <div id="series-list" class="dossier-stack"></div>
+        </section>
+
+        <section id="standalone-section" class="content-section" aria-labelledby="standalone-heading" hidden>
+          <div class="section-header">
+            <h2 id="standalone-heading" class="section-title">Standalone Projects</h2>
+            <span id="standalone-counter" class="section-counter"></span>
+          </div>
+          <div id="standalone-list" class="dossier-stack"></div>
+        </section>
+
+        <section id="writing-section" class="content-section" aria-labelledby="writing-heading" hidden>
+          <div class="section-header">
+            <h2 id="writing-heading" class="section-title">Talks and Selected Writing</h2>
+            <span id="writing-counter" class="section-counter"></span>
+          </div>
+          <div id="writing-list" class="posts-ledger"></div>
+        </section>
+
+        <section id="archive-section" class="content-section" aria-labelledby="archive-heading" hidden>
+          <div class="section-header">
+            <h2 id="archive-heading" class="section-title">Teaching and Course Archive</h2>
+            <span id="archive-counter" class="section-counter"></span>
+          </div>
+          <div id="archive-list" class="archive-grid"></div>
+        </section>
+
+        <p id="empty-filter-state" class="empty-state" hidden>No published projects match the selected topic.</p>
+      </div>
+
+      <div id="panel-posts" role="tabpanel" aria-labelledby="tab-posts" hidden>
+        <section class="content-section" aria-labelledby="all-posts-heading">
+          <div class="section-header">
+            <h2 id="all-posts-heading" class="section-title">Published LinkedIn Posts</h2>
+            <span id="posts-ledger-counter" class="section-counter"></span>
+          </div>
+          <div id="posts-ledger" class="posts-ledger"></div>
+          <p id="empty-posts-state" class="empty-state" hidden>No published LinkedIn posts match the current filter.</p>
+        </section>
+      </div>
+
+      <noscript>
+        <section class="noscript-card">
+          <h2>JavaScript is required to load the interactive project index.</h2>
+          <p>You can browse all open-source repositories directly on <a href="https://github.com/jasongoldfarb">GitHub</a> or read series posts on <a href="https://www.linkedin.com/in/jason-goldfarb">LinkedIn</a>.</p>
+        </section>
+      </noscript>
     </main>
 
-    <footer>
-      Built with static HTML/CSS · Hosted on GitHub Pages
+    <footer class="site-footer">
+      <p id="footer-note">Hosted on GitHub Pages with zero tracking scripts. Multi-part series are added here only after all parts are published on LinkedIn.</p>
+      <div class="footer-links">
+        <a href="https://github.com/jasongoldfarb" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <a href="https://www.linkedin.com/in/jason-goldfarb" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      </div>
     </footer>
   </div>
+
+  <script src="assets/app.js" defer></script>
 </body>
 </html>

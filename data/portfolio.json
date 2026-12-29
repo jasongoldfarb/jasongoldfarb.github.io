@@ -1,0 +1,348 @@
+{
+  "profile": {
+    "name": "Jason Goldfarb, Ph.D.",
+    "eyebrow": "Reusable ML Frameworks · Model Rigor · AI/ML Enablement",
+    "headerLabel": "7 U.S. Patents",
+    "tagline": "Lead Data Scientist with 13+ years translating ambiguous problems into reusable Python ML systems, model risk rigor, and team enablement.",
+    "aboutHeading": "About",
+    "aboutText": "Lead Data Scientist with 13+ years across Claims Data Science, Innovation, AI/ML Enablement, and Model Risk Management (co-inventor on 7 issued U.S. patents). I architect modular Python ML frameworks, benchmark calibration, lift, and drift, and publish reproducible notebooks paired with concise LinkedIn write-ups.",
+    "ogCardHeading": "Reusable ML Systems, Model Rigor, and Mentorship",
+    "ogFooterRight": "Python · AWS · Databricks · MLflow · AutoML",
+    "githubUrl": "https://github.com/jasongoldfarb",
+    "linkedinUrl": "https://www.linkedin.com/in/jason-goldfarb",
+    "footerNote": "Hosted on GitHub Pages with zero tracking scripts. Multi-part series are added here only after all parts are published on LinkedIn."
+  },
+  "series": [
+    {
+      "id": "college-scorecard-audit",
+      "seriesLabel": "Series 01",
+      "category": "Model Validation",
+      "status": "staged",
+      "displayDate": "Dec 2026",
+      "completedDate": "2026-12-30",
+      "title": "College Scorecard Validation Audit",
+      "subtitle": "Reproducible data audit and AutoML validation across 1,856 U.S. institutions with reported 6-year completion outcomes.",
+      "repoUrl": "https://github.com/jasongoldfarb/college-scorecard-validation-audit",
+      "secondaryLinks": [
+        {
+          "label": "Part 1 Notebook",
+          "url": "https://github.com/jasongoldfarb/college-scorecard-validation-audit/blob/main/notebooks/scorecard_eda.ipynb"
+        },
+        {
+          "label": "Part 2 Notebook",
+          "url": "https://github.com/jasongoldfarb/college-scorecard-validation-audit/blob/main/notebooks/part2_automl_audit.ipynb"
+        },
+        {
+          "label": "Part 3 Notebook",
+          "url": "https://github.com/jasongoldfarb/college-scorecard-validation-audit/blob/main/notebooks/part3_error_slices_and_archetypes.ipynb"
+        }
+      ],
+      "takeawayHeading": "Key findings",
+      "highlights": [
+        "Reconciles 2,068 institutions in historical prediction scope down to 1,856 schools with reported Fall 2019 6-year completion outcomes.",
+        "Separates core four-year colleges from 245 associate-predominant bachelor's-granting institutions (136 public community colleges, 69 private nonprofit, 40 private for-profit).",
+        "Evaluates five-fold AutoGluon ensembles against logistic regression using paired bootstraps, transfer-out sensitivity, and anonymized institutional error slices."
+      ],
+      "stack": [
+        "Python",
+        "AutoGluon",
+        "Model Validation",
+        "Bootstrap Inference",
+        "Jupyter"
+      ],
+      "scopeNote": "Uses federal U.S. Department of Education College Scorecard releases with aggregate-only error slices and anonymized archetypes.",
+      "posts": [
+        {
+          "part": 1,
+          "title": "Exploratory Audit and Data Dictionary Traps",
+          "summary": "Unpacking institution scope waterfalls, mismatched cohort release years, and student-population differences across four-year and bachelor's-granting community colleges.",
+          "publishedDate": "2026-12-22",
+          "status": "live",
+          "linkedinUrl": "https://lnkd.in/p/gPkhScnf",
+          "repoAssetLabel": "Part 1 Notebook",
+          "repoAssetUrl": "https://github.com/jasongoldfarb/college-scorecard-validation-audit/blob/main/notebooks/scorecard_eda.ipynb"
+        },
+        {
+          "part": 2,
+          "title": "AutoML Benchmark and Paired Bootstrap Audit",
+          "summary": "Comparing naive and domain-aware AutoGluon tabular stacks across five cross-validation folds, matched flag rates, and sector rank sensitivity.",
+          "publishedDate": "2026-12-26",
+          "status": "live",
+          "linkedinUrl": "https://lnkd.in/p/g7ndDh6D",
+          "repoAssetLabel": "Part 2 Notebook",
+          "repoAssetUrl": "https://github.com/jasongoldfarb/college-scorecard-validation-audit/blob/main/notebooks/part2_automl_audit.ipynb"
+        },
+        {
+          "part": 3,
+          "title": "Transfer-Out Sensitivity, Error Slices, and Archetypes",
+          "summary": "Examining how transfer-out outcomes reshape completion risk across sectors and where models disagree on anonymized institutional archetypes.",
+          "publishedDate": "2026-12-30",
+          "status": "upcoming",
+          "linkedinUrl": "",
+          "repoAssetLabel": "Part 3 Notebook",
+          "repoAssetUrl": "https://github.com/jasongoldfarb/college-scorecard-validation-audit/blob/main/notebooks/part3_error_slices_and_archetypes.ipynb"
+        }
+      ]
+    },
+    {
+      "id": "yelp-tabular-text-lab",
+      "seriesLabel": "Series 02",
+      "category": "Tabular + NLP",
+      "status": "staged",
+      "displayDate": "Jan 2027",
+      "completedDate": "2027-01-12",
+      "title": "Yelp Tabular-Text Lab",
+      "subtitle": "A code-only applied machine learning lab testing point-in-time tabular features and prior-review text representations under temporal and geographic shift.",
+      "repoUrl": "https://github.com/jasongoldfarb/yelp-tabular-text-lab",
+      "secondaryLinks": [
+        {
+          "label": "Methods and Tradeoffs",
+          "url": "https://github.com/jasongoldfarb/yelp-tabular-text-lab/blob/main/docs/methods_and_tradeoffs.md"
+        }
+      ],
+      "takeawayHeading": "Validation design",
+      "highlights": [
+        "Reconstructs strict point-in-time business and user histories in Polars so end-of-dataset rating snapshots never leak into training features.",
+        "Compares a 7-tier LightGBM modeling ladder: point-in-time tabular baselines, text metadata stats, out-of-fold TF-IDF linear stacking, skrub dimensionality reduction, and local MiniLM embeddings.",
+        "Tests zero-retrain generalization across three holdout splits: next-year in-metro reviews, a multi-year temporal regime shift, and an unseen holdout city."
+      ],
+      "stack": [
+        "Polars",
+        "LightGBM",
+        "TF-IDF",
+        "MiniLM Embeddings",
+        "skrub"
+      ],
+      "scopeNote": "Code-only educational repository complying with Yelp Open Dataset terms; no raw data, derived metrics, or dataset charts are distributed.",
+      "posts": [
+        {
+          "part": 1,
+          "title": "Point-in-Time Relational Joins Across Five Nested Tables",
+          "summary": "Profiling raw relational tables and rebuilding leak-free business and user histories strictly prior to each review timestamp in Polars.",
+          "publishedDate": "2027-01-05",
+          "status": "upcoming",
+          "linkedinUrl": "",
+          "repoAssetLabel": "Part 1 Notebook",
+          "repoAssetUrl": "https://github.com/jasongoldfarb/yelp-tabular-text-lab/blob/main/notebooks/part1_yelp_eda_and_joins.ipynb"
+        },
+        {
+          "part": 2,
+          "title": "Four Ways to Put Text into LightGBM",
+          "summary": "A controlled ablation from zero-NLP text metadata to out-of-fold TF-IDF stacking, skrub compression, and local MiniLM embeddings with business-clustered bootstraps.",
+          "publishedDate": "2027-01-07",
+          "status": "upcoming",
+          "linkedinUrl": "",
+          "repoAssetLabel": "Part 2 Notebook",
+          "repoAssetUrl": "https://github.com/jasongoldfarb/yelp-tabular-text-lab/blob/main/notebooks/part2_text_in_tabular_lab.ipynb"
+        },
+        {
+          "part": 3,
+          "title": "Same Model, Next Year, Different City",
+          "summary": "Zero-retrain stress testing across temporal drift, unseen city transfer, calibration decay, top-10% operational triage, and two-sided cold start.",
+          "publishedDate": "2027-01-12",
+          "status": "upcoming",
+          "linkedinUrl": "",
+          "repoAssetLabel": "Part 3 Notebook",
+          "repoAssetUrl": "https://github.com/jasongoldfarb/yelp-tabular-text-lab/blob/main/notebooks/part3_generalization_stress_test.ipynb"
+        }
+      ]
+    },
+    {
+      "id": "diamondops",
+      "seriesLabel": "Series 03",
+      "category": "Optimization",
+      "status": "staged",
+      "displayDate": "Feb 2027",
+      "completedDate": "2027-02-04",
+      "title": "DiamondOps: Tournament Scheduling and Storm Recovery",
+      "subtitle": "Youth baseball tournament optimizer and live storm-recovery engine powered by Google OR-Tools CP-SAT with solver benchmarks and a 3-step FastAPI interface.",
+      "repoUrl": "https://github.com/jasongoldfarb/DiamondOps",
+      "secondaryLinks": [
+        {
+          "label": "Solver Benchmark",
+          "url": "https://github.com/jasongoldfarb/DiamondOps/blob/main/docs/MODEL_BENCHMARK.md"
+        },
+        {
+          "label": "Director Proof Test",
+          "url": "https://github.com/jasongoldfarb/DiamondOps/blob/main/docs/DIRECTOR_PROOF_TEST.md"
+        },
+        {
+          "label": "Engine ADR",
+          "url": "https://github.com/jasongoldfarb/DiamondOps/blob/main/docs/adr/001-optimization-engine.md"
+        }
+      ],
+      "takeawayHeading": "Key benchmarks",
+      "highlights": [
+        "Live storm recovery solved to proven global optimality in 1.035 seconds with 0 postponed games (5,363 cost), 20x lower than greedy and simulated annealing baselines (2 postponed games, 111,638 cost).",
+        "Scales from 8 to 96 teams, solving 96 teams across 24 fields and 151 games in 40.4 seconds with 0 constraint errors and 0 dead gaps.",
+        "Verified across 83 unit tests, two simulated regional director tournaments (20 and 28 teams), full 2-umpire crew assignments, and a local 3-step FastAPI wizard."
+      ],
+      "stack": [
+        "Python",
+        "OR-Tools CP-SAT",
+        "Operations Research",
+        "FastAPI",
+        "Constraint Programming"
+      ],
+      "scopeNote": "Local-first MIT-licensed Operations Research reference implementation using synthetic Omaha, Kansas City, and Des Moines tournament scenarios.",
+      "posts": [
+        {
+          "part": 1,
+          "title": "Modeling Fair Pools, Tiebreakers, and Schedule Logistics",
+          "summary": "Translating travel baseball seeding rules, time-tier priorities, travel fairness, and umpire crews into an explicit constraint-programming objective.",
+          "publishedDate": "2027-01-26",
+          "status": "upcoming",
+          "linkedinUrl": "",
+          "repoAssetLabel": "Math and Models Doc",
+          "repoAssetUrl": "https://github.com/jasongoldfarb/DiamondOps/blob/main/docs/MATH_AND_MODELS.md"
+        },
+        {
+          "part": 2,
+          "title": "CP-SAT vs. Greedy and Simulated Annealing Under Storms",
+          "summary": "Empirical solver benchmarks comparing optimal minimal-churn storm recovery against heuristic baselines and scaling stress tests up to 96 teams.",
+          "publishedDate": "2027-01-28",
+          "status": "upcoming",
+          "linkedinUrl": "",
+          "repoAssetLabel": "Solver Benchmark",
+          "repoAssetUrl": "https://github.com/jasongoldfarb/DiamondOps/blob/main/docs/MODEL_BENCHMARK.md"
+        },
+        {
+          "part": 3,
+          "title": "Simulated Local-Director Co-Pilot Proof Tests",
+          "summary": "Testing live storm holds, flooded grass fields, departing umpires, and team withdrawals across 20-team and 28-team multi-complex tournaments.",
+          "publishedDate": "2027-02-02",
+          "status": "upcoming",
+          "linkedinUrl": "",
+          "repoAssetLabel": "Director Proof Test",
+          "repoAssetUrl": "https://github.com/jasongoldfarb/DiamondOps/blob/main/docs/DIRECTOR_PROOF_TEST.md"
+        },
+        {
+          "part": 4,
+          "title": "Wrapping Constraint Solvers in a 3-Step Director UI",
+          "summary": "Turning mathematical optimization outputs into three clear mitigation presets and coach/umpire updates inside a zero-build FastAPI dashboard.",
+          "publishedDate": "2027-02-04",
+          "status": "upcoming",
+          "linkedinUrl": "",
+          "repoAssetLabel": "Repository",
+          "repoAssetUrl": "https://github.com/jasongoldfarb/DiamondOps"
+        }
+      ]
+    }
+  ],
+  "standalone": [
+    {
+      "id": "admissions-validation-sandbox",
+      "eyebrowLabel": "Standalone Sandbox",
+      "category": "Model Validation",
+      "status": "published",
+      "displayDate": "Nov 2026",
+      "publishedDate": "2026-11-28",
+      "title": "Selective Admissions Model Validation and Escalation Sandbox",
+      "subtitle": "A self-contained Python simulation showing how strong headline accuracy hides subgroup blind spots, and how a context-aware human review band reduces wrongful auto-rejections.",
+      "repoUrl": "https://github.com/jasongoldfarb/admissions-validation-sandbox",
+      "linkedinUrl": "https://lnkd.in/p/gjaesaRs",
+      "linkedinPostTitle": "Selective Admissions Model Validation and Human-in-the-Loop Escalation",
+      "linkedinPostSummary": "Why 82.5% aggregate accuracy can hide a 67.6% subgroup false negative rate, and how reviewing 6.4% of borderline cases changes outcomes under fixed capacity.",
+      "secondaryLinks": [
+        {
+          "label": "Walkthrough Notebook",
+          "url": "https://github.com/jasongoldfarb/admissions-validation-sandbox/blob/main/walkthrough.ipynb"
+        },
+        {
+          "label": "Open in Colab",
+          "url": "https://colab.research.google.com/github/jasongoldfarb/admissions-validation-sandbox/blob/main/walkthrough.ipynb"
+        }
+      ],
+      "takeawayHeading": "Key findings (simulated holdout, 3,000 applicants, 600 seats)",
+      "highlights": [
+        "Overall accuracy of 82.5% masks a 67.6% false negative rate for non-traditional applicants compared with 11.6% for traditional applicants.",
+        "206 of 227 missed qualified non-traditional applicants fall below a 0.20 model score where raw counts flatten school access and outside work context.",
+        "Reviewing 193 of 3,000 applicants (6.4%) fills all 600 fixed seats, lifts overall accuracy to 84.3%, and lowers the non-traditional false negative rate to 61.9%."
+      ],
+      "stack": [
+        "Python",
+        "scikit-learn",
+        "Algorithmic Fairness",
+        "Human-in-the-Loop",
+        "Simulation"
+      ],
+      "scopeNote": "Educational synthetic simulation grounded in published research priors; not an operational admissions decision system."
+    }
+  ],
+  "writing": [
+    {
+      "id": "selection-bias-propensity-matching",
+      "badge": "LinkedIn Essay",
+      "category": "Model Validation",
+      "displayDate": "Nov 2026",
+      "sortDate": "2026-11-20",
+      "title": "Selection Bias, Propensity Score Matching, and Revisiting Published Results",
+      "summary": "Revisiting a peer-reviewed cross-sectional thesis finding with longitudinal data and propensity score matching, plus four questions to test before trusting any dataset or model.",
+      "linkedinUrl": "https://lnkd.in/p/g6w__x4f"
+    },
+    {
+      "id": "ai-early-career-mentorship",
+      "badge": "LinkedIn Essay",
+      "category": "AI/ML Enablement",
+      "displayDate": "Mar 2026",
+      "sortDate": "2026-03-15",
+      "title": "Developing Early-Career Data Science Talent in the Age of AI",
+      "summary": "Why messy exploratory work builds intuition you cannot prompt your way into, and three intentional ways to coach judgment, adaptability, and critical thinking.",
+      "linkedinUrl": "https://lnkd.in/p/gaPSmu36"
+    },
+    {
+      "id": "human-in-the-loop-oversight",
+      "badge": "LinkedIn Essay",
+      "category": "Model Validation",
+      "displayDate": "2025",
+      "sortDate": "2025-12-01",
+      "title": "Why Human-in-the-Loop Oversight Still Matters in Automated AI Systems",
+      "summary": "Lessons from a real-world automated account suspension on why headline accuracy is never enough without model context and clear human escalation paths.",
+      "linkedinUrl": "https://lnkd.in/p/g8VZB3vb"
+    },
+    {
+      "id": "snorkel-reusable-cleaning-pipelines",
+      "badge": "Conference Talk",
+      "category": "Reusable ML Frameworks",
+      "displayDate": "Jul 2023",
+      "sortDate": "2023-07-03",
+      "title": "How to Build Reusable Data Cleaning Pipelines with scikit-learn",
+      "summary": "Presentation at Snorkel AI's Future of Data-Centric AI conference covering custom scikit-learn transformers, ColumnTransformer workflows, unit-tested shared repositories, and pipeline tradeoffs.",
+      "linkedinUrl": "https://lnkd.in/p/gwJg9DM6",
+      "externalLabel": "Read Talk Transcript",
+      "externalUrl": "https://snorkel.ai/blog/how-to-build-reusable-data-cleaning-pipelines-with-scikit-learn/"
+    }
+  ],
+  "archive": [
+    {
+      "id": "python-baseball-stats",
+      "badge": "Teaching Archive",
+      "displayDate": "Summer Program",
+      "title": "Summer Program: Statistics, Python, and Baseball",
+      "summary": "Five-session introductory notebooks teaching Python fundamentals, descriptive statistics, and data visualization through baseball data using pybaseball, pandas, and matplotlib.",
+      "repoUrl": "https://github.com/jasongoldfarb/PythonBaseballStats",
+      "stack": [
+        "Python",
+        "pybaseball",
+        "pandas",
+        "matplotlib"
+      ],
+      "scopeNote": "Read-only historical snapshot of a past summer coding program."
+    },
+    {
+      "id": "fall-2021-is470",
+      "badge": "Course Archive",
+      "displayDate": "Fall 2021",
+      "title": "IS-470: Business Intelligence and Big Data",
+      "summary": "Four R Markdown instructional labs prepared for a 400-level business intelligence course covering exploratory visualization, relational joins, text analysis, and binary classification.",
+      "repoUrl": "https://github.com/jasongoldfarb/Fall-2021-IS470",
+      "stack": [
+        "R Markdown",
+        "tidyverse",
+        "ggplot2",
+        "caret"
+      ],
+      "scopeNote": "Historical instructional materials from Fall 2021; preserved as a read-only archive."
+    }
+  ]
+}
