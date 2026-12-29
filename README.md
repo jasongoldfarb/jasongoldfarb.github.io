@@ -29,9 +29,9 @@ Multi-part LinkedIn series stay hidden on the live public page until **all parts
    ```
 6. Commit and push to `main`. GitHub Pages deploys directly from the repository root (`/`).
 
-### Automatic Archiving of Older Series
+### Automatic Archiving of Older Series and Standalone Projects
 
-`settings.featuredSeriesLimit` in `data/portfolio.json` (default: `3`) keeps the newest 3 completed LinkedIn Series as full editorial dossier cards and automatically rolls older completed series into a compact **Earlier Series** ledger directly below (while keeping all posts indexed under **All Posts** and surfaced when filtering by topic).
+`settings.featuredSeriesLimit` in `data/portfolio.json` (default: `3`) caps the total number of full editorial dossier cards across LinkedIn Series and Standalone Projects combined. Older completed series automatically roll into a compact **Earlier Series** ledger, and standalone projects step down into the same compact ledger view once 3 LinkedIn Series fill the featured slots (all items expand back to full dossier cards when filtering by topic, and every post stays indexed under **All Posts**).
 
 ## Previewing Staged Series Locally
 

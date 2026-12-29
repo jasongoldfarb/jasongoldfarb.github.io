@@ -586,11 +586,49 @@
     return row;
   }
 
+  function buildCompactStandaloneRow(item) {
+    const row = el("article", "ledger-row");
+    row.id = item.id;
+    row.appendChild(el("div", "ledger-date", item.displayDate));
+
+    const body = el("div", "post-body");
+    body.appendChild(
+      el("div", "ledger-eyebrow", (item.eyebrowLabel + " · " + item.category).toUpperCase())
+    );
+    body.appendChild(el("h3", "ledger-title", item.title));
+    body.appendChild(el("p", "ledger-summary", item.subtitle));
+
+    const actions = el("div", "post-actions");
+    actions.appendChild(externalLink(item.repoUrl, "View Repo \u2197", "post-link-primary"));
+    if (isHttpsUrl(item.linkedinUrl)) {
+      actions.appendChild(externalLink(item.linkedinUrl, "Read on LinkedIn \u2197", "post-link-secondary"));
+    }
+    (item.secondaryLinks || []).forEach(function (lnk) {
+      if (isHttpsUrl(lnk.url)) {
+        actions.appendChild(externalLink(lnk.url, lnk.label + " \u2197", "post-link-secondary"));
+      }
+    });
+
+    const copyBtn = el("button", "copy-link-btn", "Copy link");
+    copyBtn.type = "button";
+    copyBtn.setAttribute("aria-label", "Copy direct link to " + item.title);
+    copyBtn.addEventListener("click", function () {
+      copyAnchorLink(item.id, copyBtn);
+    });
+    actions.appendChild(copyBtn);
+
+    body.appendChild(actions);
+    row.appendChild(body);
+    return row;
+  }
+
   function renderProjectsView() {
     const visibleSeries = getVisibleSeries().filter(matchesCategory);
     const visibleStandalone = getVisibleStandalone().filter(matchesCategory);
     const visibleWriting = getWritingItems().filter(matchesCategory);
     const archiveItems = state.activeCategory === "All" ? getArchiveItems() : [];
+    const limit = getFeaturedSeriesLimit();
+    let featuredCount = 0;
 
     // 1. LinkedIn Series (auto-hidden when 0 series are published; newest N featured, older in Earlier Series)
     const seriesSection = document.getElementById("series-section");
@@ -605,10 +643,10 @@
       document.getElementById("series-counter").textContent =
         pad2(visibleSeries.length) + " SERIES";
 
-      const limit = getFeaturedSeriesLimit();
       const shouldSplit = state.activeCategory === "All" && visibleSeries.length > limit;
       const featured = shouldSplit ? visibleSeries.slice(0, limit) : visibleSeries;
       const earlier = shouldSplit ? visibleSeries.slice(limit) : [];
+      featuredCount = featured.length;
 
       featured.forEach(function (item, idx) {
         seriesList.appendChild(buildSeriesCard(item, idx, featured.length));
@@ -629,19 +667,44 @@
       earlierWrap.hidden = true;
     }
 
-    // 2. Standalone Projects
+    // 2. Standalone Projects (uses remaining full-card slots up to limit; steps down to compact ledger once full)
     const standaloneSection = document.getElementById("standalone-section");
     const standaloneList = document.getElementById("standalone-list");
+    const standaloneCompact = document.getElementById("standalone-compact-list");
     standaloneList.textContent = "";
+    standaloneCompact.textContent = "";
+
     if (visibleStandalone.length > 0) {
       standaloneSection.hidden = false;
       document.getElementById("standalone-counter").textContent =
         pad2(visibleStandalone.length) + (visibleStandalone.length === 1 ? " PROJECT" : " PROJECTS");
-      visibleStandalone.forEach(function (item, idx) {
-        standaloneList.appendChild(buildStandaloneCard(item, idx, visibleStandalone.length));
-      });
+
+      const remainingSlots =
+        state.activeCategory === "All" ? Math.max(0, limit - featuredCount) : visibleStandalone.length;
+      const fullStandalone = visibleStandalone.slice(0, remainingSlots);
+      const compactStandalone = visibleStandalone.slice(remainingSlots);
+
+      if (fullStandalone.length > 0) {
+        standaloneList.hidden = false;
+        fullStandalone.forEach(function (item, idx) {
+          standaloneList.appendChild(buildStandaloneCard(item, idx, fullStandalone.length));
+        });
+      } else {
+        standaloneList.hidden = true;
+      }
+
+      if (compactStandalone.length > 0) {
+        standaloneCompact.hidden = false;
+        compactStandalone.forEach(function (item) {
+          standaloneCompact.appendChild(buildCompactStandaloneRow(item));
+        });
+      } else {
+        standaloneCompact.hidden = true;
+      }
     } else {
       standaloneSection.hidden = true;
+      standaloneList.hidden = true;
+      standaloneCompact.hidden = true;
     }
 
     // 3. Talks and Selected Writing
