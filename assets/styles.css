@@ -189,9 +189,9 @@ button:focus-visible {
 
 .masthead-subtitle {
   margin-top: 0.55rem;
-  font-size: 0.98rem;
+  font-size: 0.96rem;
   color: var(--ink-muted);
-  max-width: 68ch;
+  max-width: none;
 }
 
 .hairline {
@@ -293,9 +293,9 @@ button:focus-visible {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
-  padding: 0.28rem 0.75rem;
+  padding: 0.25rem 0.62rem;
   font-family: inherit;
-  font-size: 0.77rem;
+  font-size: 0.74rem;
   font-weight: 600;
   color: var(--ink-muted);
   cursor: pointer;

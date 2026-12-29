@@ -1,12 +1,12 @@
 {
   "profile": {
     "name": "Jason Goldfarb, Ph.D.",
-    "eyebrow": "Reusable ML Frameworks · Model Rigor · AI/ML Enablement",
-    "headerLabel": "7 U.S. Patents",
-    "tagline": "Lead Data Scientist with 13+ years translating ambiguous problems into reusable Python ML systems, model risk rigor, and team enablement.",
+    "eyebrow": "Reusable ML Frameworks · Model Rigor · Mentorship",
+    "headerLabel": "13+ Yrs · 7 U.S. Patents",
+    "tagline": "Practical Python tools, honest model testing, and reproducible data science you can run yourself.",
     "aboutHeading": "About",
-    "aboutText": "Lead Data Scientist with 13+ years across Claims Data Science, Innovation, AI/ML Enablement, and Model Risk Management (co-inventor on 7 issued U.S. patents). I architect modular Python ML frameworks, benchmark calibration, lift, and drift, and publish reproducible notebooks paired with concise LinkedIn write-ups.",
-    "ogCardHeading": "Reusable ML Systems, Model Rigor, and Mentorship",
+    "aboutText": "I have spent more than 13 years in data science building reusable Python pipelines, testing whether models actually hold up, and mentoring students and analysts along the way. Trained in Applied Statistics (and co-inventor on 7 U.S. patents), I use this site to share my finished open-source projects, talks, and LinkedIn write-ups.",
+    "ogCardHeading": "Reusable ML Pipelines, Honest Validation, and Mentoring",
     "ogFooterRight": "Python · AWS · Databricks · MLflow · AutoML",
     "githubUrl": "https://github.com/jasongoldfarb",
     "linkedinUrl": "https://www.linkedin.com/in/jason-goldfarb",
@@ -21,7 +21,7 @@
       "displayDate": "Dec 2026",
       "completedDate": "2026-12-30",
       "title": "College Scorecard Validation Audit",
-      "subtitle": "Reproducible data audit and AutoML validation across 1,856 U.S. institutions with reported 6-year completion outcomes.",
+      "subtitle": "Testing whether AutoML ensembles beat simpler interpretable baselines across 1,856 U.S. schools, while auditing data-dictionary traps, transfer-out rates, and sector errors.",
       "repoUrl": "https://github.com/jasongoldfarb/college-scorecard-validation-audit",
       "secondaryLinks": [
         {
@@ -92,7 +92,7 @@
       "displayDate": "Jan 2027",
       "completedDate": "2027-01-12",
       "title": "Yelp Tabular-Text Lab",
-      "subtitle": "A code-only applied machine learning lab testing point-in-time tabular features and prior-review text representations under temporal and geographic shift.",
+      "subtitle": "A code-only lab building leak-free prediction-time features in Polars and testing whether complex NLP embeddings beat simpler LightGBM baselines across time and city shift.",
       "repoUrl": "https://github.com/jasongoldfarb/yelp-tabular-text-lab",
       "secondaryLinks": [
         {
@@ -238,7 +238,7 @@
       "displayDate": "Nov 2026",
       "publishedDate": "2026-11-28",
       "title": "Selective Admissions Model Validation and Escalation Sandbox",
-      "subtitle": "A self-contained Python simulation showing how strong headline accuracy hides subgroup blind spots, and how a context-aware human review band reduces wrongful auto-rejections.",
+      "subtitle": "A hands-on Python simulation showing why strong headline accuracy can still miss subgroup blind spots, and how a small human-in-the-loop review band catches wrongful auto-rejections.",
       "repoUrl": "https://github.com/jasongoldfarb/admissions-validation-sandbox",
       "linkedinUrl": "https://lnkd.in/p/gjaesaRs",
       "linkedinPostTitle": "Selective Admissions Model Validation and Human-in-the-Loop Escalation",
@@ -283,7 +283,7 @@
     {
       "id": "ai-early-career-mentorship",
       "badge": "LinkedIn Essay",
-      "category": "AI/ML Enablement",
+      "category": "Mentorship & Enablement",
       "displayDate": "Mar 2026",
       "sortDate": "2026-03-15",
       "title": "Developing Early-Career Data Science Talent in the Age of AI",
@@ -319,7 +319,7 @@
       "badge": "Teaching Archive",
       "displayDate": "Summer Program",
       "title": "Summer Program: Statistics, Python, and Baseball",
-      "summary": "Five-session introductory notebooks teaching Python fundamentals, descriptive statistics, and data visualization through baseball data using pybaseball, pandas, and matplotlib.",
+      "summary": "Five-session mentoring notebooks introducing students to Python fundamentals, descriptive statistics, and data visualization through baseball data using pybaseball, pandas, and matplotlib.",
       "repoUrl": "https://github.com/jasongoldfarb/PythonBaseballStats",
       "stack": [
         "Python",
@@ -327,14 +327,14 @@
         "pandas",
         "matplotlib"
       ],
-      "scopeNote": "Read-only historical snapshot of a past summer coding program."
+      "scopeNote": "Read-only archive from a summer student mentoring program."
     },
     {
       "id": "fall-2021-is470",
       "badge": "Course Archive",
       "displayDate": "Fall 2021",
-      "title": "IS-470: Business Intelligence and Big Data",
-      "summary": "Four R Markdown instructional labs prepared for a 400-level business intelligence course covering exploratory visualization, relational joins, text analysis, and binary classification.",
+      "title": "IS-470: Business Intelligence and Big Data (Millikin University)",
+      "summary": "Four R Markdown labs built while serving as an Adjunct Professor in Millikin University's Tabor School of Business, covering data exploration, relational joins, text analysis, and binary classification.",
       "repoUrl": "https://github.com/jasongoldfarb/Fall-2021-IS470",
       "stack": [
         "R Markdown",
@@ -342,7 +342,7 @@
         "ggplot2",
         "caret"
       ],
-      "scopeNote": "Historical instructional materials from Fall 2021; preserved as a read-only archive."
+      "scopeNote": "Historical 400-level course materials from Millikin University (Fall 2021); preserved as a read-only archive."
     }
   ]
 }

@@ -79,7 +79,7 @@ def build_og_card() -> Path:
         left,
         0.748,
         profile["eyebrow"].upper(),
-        fontsize=8.8,
+        fontsize=8.6,
         fontweight="bold",
         color=ACCENT_TERRA,
         ha="left",
@@ -88,21 +88,21 @@ def build_og_card() -> Path:
     ax.text(
         right,
         0.748,
-        profile.get("headerLabel", "7 U.S. PATENTS").upper(),
-        fontsize=8.8,
+        profile.get("headerLabel", "13+ YRS · 7 U.S. PATENTS").upper(),
+        fontsize=8.6,
         fontweight="bold",
         color=INK_MUTED,
         ha="right",
         va="top",
     )
 
-    # Plain-English subtitle
-    subtitle_wrapped = textwrap.fill(profile["tagline"], width=78)
+    # Plain-English subtitle (single crisp line)
+    subtitle_wrapped = textwrap.fill(profile["tagline"], width=100)
     ax.text(
         left,
-        0.680,
+        0.674,
         subtitle_wrapped,
-        fontsize=10.2,
+        fontsize=9.6,
         color=INK_MUTED,
         ha="left",
         va="top",
@@ -113,7 +113,7 @@ def build_og_card() -> Path:
     ax.add_line(
         Line2D(
             [left, right],
-            [0.546, 0.546],
+            [0.585, 0.585],
             color=BORDER_STONE,
             linewidth=1.1,
             solid_capstyle="butt",
