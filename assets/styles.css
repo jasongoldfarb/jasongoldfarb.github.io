@@ -353,6 +353,49 @@ button:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
+/* Earlier Series Auto-Archived Compact Ledger */
+.earlier-series-block {
+  margin-top: 1.65rem;
+}
+
+.earlier-series-block[hidden] {
+  display: none;
+}
+
+.subsection-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.subsection-title {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ink-muted);
+}
+
+.ledger-eyebrow-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.2rem;
+}
+
+.ledger-eyebrow-row .ledger-eyebrow {
+  margin-bottom: 0;
+}
+
+.ledger-row.is-highlighted {
+  border-radius: var(--radius-inner);
+  box-shadow: inset 3px 0 0 var(--primary);
+  padding-left: 0.75rem;
+}
+
 /* Editorial Dossier Cards */
 .dossier-stack {
   display: flex;

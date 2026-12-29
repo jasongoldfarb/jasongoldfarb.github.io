@@ -67,6 +67,16 @@ def validate_portfolio_data(data: dict[str, Any]) -> list[str]:
             if not _is_https_url(profile.get(url_field)):
                 errors.append(f"profile.{url_field} must be an https:// URL.")
 
+    # 2b. Optional settings checks
+    settings = data.get("settings")
+    if settings is not None:
+        if not isinstance(settings, dict):
+            errors.append("Top-level 'settings' must be an object when present.")
+        elif "featuredSeriesLimit" in settings:
+            limit = settings["featuredSeriesLimit"]
+            if not isinstance(limit, int) or isinstance(limit, bool) or limit < 1:
+                errors.append("settings.featuredSeriesLimit must be a positive integer.")
+
     seen_ids: set[str] = set()
 
     def _check_unique_id(item: dict[str, Any], label: str) -> None:
@@ -252,7 +262,15 @@ def run_self_test(base_data: dict[str, Any]) -> None:
     errs_ok = validate_portfolio_data(valid_complete)
     assert errs_ok == [], f"Expected valid completed series to pass; got {errs_ok}"
 
-    print("Self-test passed (4/4 assertions).")
+    # Test 5: Invalid featuredSeriesLimit must fail
+    broken_limit = copy.deepcopy(base_data)
+    broken_limit["settings"] = {"featuredSeriesLimit": 0}
+    errs_limit = validate_portfolio_data(broken_limit)
+    assert any("featuredSeriesLimit" in e for e in errs_limit), (
+        f"Expected featuredSeriesLimit error; got {errs_limit}"
+    )
+
+    print("Self-test passed (5/5 assertions).")
 
 
 def print_summary(data: dict[str, Any]) -> None:

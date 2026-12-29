@@ -530,25 +530,103 @@
     return row;
   }
 
+  function getFeaturedSeriesLimit() {
+    if (state.previewAll) {
+      const override = Number(new URLSearchParams(window.location.search).get("limit"));
+      if (Number.isInteger(override) && override > 0) return override;
+    }
+    const raw = state.data && state.data.settings && state.data.settings.featuredSeriesLimit;
+    return Number.isInteger(raw) && raw > 0 ? raw : 3;
+  }
+
+  function buildEarlierSeriesRow(item) {
+    const staged = !isSeriesCompleteAndPublished(item);
+    const row = el("article", "ledger-row" + (staged ? " is-staged-row" : ""));
+    row.id = item.id;
+    row.appendChild(el("div", "ledger-date", item.displayDate));
+
+    const body = el("div", "post-body");
+    const eyebrowRow = el("div", "ledger-eyebrow-row");
+    eyebrowRow.appendChild(
+      el("div", "ledger-eyebrow", (item.seriesLabel + " · " + item.category).toUpperCase())
+    );
+    if (staged) {
+      eyebrowRow.appendChild(el("span", "staged-badge", "Staged"));
+    }
+    body.appendChild(eyebrowRow);
+
+    body.appendChild(el("h4", "ledger-title", item.title));
+    body.appendChild(el("p", "ledger-summary", item.subtitle));
+
+    const actions = el("div", "post-actions");
+    actions.appendChild(externalLink(item.repoUrl, "View Repo \u2197", "post-link-primary"));
+
+    (item.posts || []).forEach(function (post) {
+      if (post.status === "live" && isHttpsUrl(post.linkedinUrl)) {
+        actions.appendChild(
+          externalLink(post.linkedinUrl, "Part " + post.part + " \u2197", "post-link-secondary")
+        );
+      } else if (isHttpsUrl(post.repoAssetUrl)) {
+        actions.appendChild(
+          externalLink(post.repoAssetUrl, "Part " + post.part + " Code \u2197", "post-link-secondary")
+        );
+      }
+    });
+
+    const copyBtn = el("button", "copy-link-btn", "Copy link");
+    copyBtn.type = "button";
+    copyBtn.setAttribute("aria-label", "Copy direct link to " + item.title);
+    copyBtn.addEventListener("click", function () {
+      copyAnchorLink(item.id, copyBtn);
+    });
+    actions.appendChild(copyBtn);
+
+    body.appendChild(actions);
+    row.appendChild(body);
+    return row;
+  }
+
   function renderProjectsView() {
     const visibleSeries = getVisibleSeries().filter(matchesCategory);
     const visibleStandalone = getVisibleStandalone().filter(matchesCategory);
     const visibleWriting = getWritingItems().filter(matchesCategory);
     const archiveItems = state.activeCategory === "All" ? getArchiveItems() : [];
 
-    // 1. LinkedIn Series (auto-hidden when 0 series are published)
+    // 1. LinkedIn Series (auto-hidden when 0 series are published; newest N featured, older in Earlier Series)
     const seriesSection = document.getElementById("series-section");
     const seriesList = document.getElementById("series-list");
+    const earlierWrap = document.getElementById("earlier-series-wrap");
+    const earlierList = document.getElementById("earlier-series-list");
     seriesList.textContent = "";
+    earlierList.textContent = "";
+
     if (visibleSeries.length > 0) {
       seriesSection.hidden = false;
       document.getElementById("series-counter").textContent =
         pad2(visibleSeries.length) + " SERIES";
-      visibleSeries.forEach(function (item, idx) {
-        seriesList.appendChild(buildSeriesCard(item, idx, visibleSeries.length));
+
+      const limit = getFeaturedSeriesLimit();
+      const shouldSplit = state.activeCategory === "All" && visibleSeries.length > limit;
+      const featured = shouldSplit ? visibleSeries.slice(0, limit) : visibleSeries;
+      const earlier = shouldSplit ? visibleSeries.slice(limit) : [];
+
+      featured.forEach(function (item, idx) {
+        seriesList.appendChild(buildSeriesCard(item, idx, featured.length));
       });
+
+      if (earlier.length > 0) {
+        earlierWrap.hidden = false;
+        document.getElementById("earlier-series-counter").textContent =
+          pad2(earlier.length) + " ARCHIVED";
+        earlier.forEach(function (item) {
+          earlierList.appendChild(buildEarlierSeriesRow(item));
+        });
+      } else {
+        earlierWrap.hidden = true;
+      }
     } else {
       seriesSection.hidden = true;
+      earlierWrap.hidden = true;
     }
 
     // 2. Standalone Projects
@@ -690,14 +768,14 @@
     if (!id) return;
     const target = document.getElementById(id);
     if (!target) return;
-    document.querySelectorAll(".dossier-card.is-highlighted").forEach(function (node) {
+    document.querySelectorAll(".is-highlighted").forEach(function (node) {
       node.classList.remove("is-highlighted");
     });
     if (window.location.hash !== "#" + id) {
       window.history.replaceState(null, "", window.location.pathname + window.location.search + "#" + id);
     }
     target.scrollIntoView({ behavior: "smooth", block: "start" });
-    if (target.classList.contains("dossier-card")) {
+    if (target.classList.contains("dossier-card") || target.classList.contains("ledger-row")) {
       target.classList.add("is-highlighted");
       window.setTimeout(function () {
         target.classList.remove("is-highlighted");

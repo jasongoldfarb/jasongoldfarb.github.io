@@ -12,6 +12,9 @@
     "linkedinUrl": "https://www.linkedin.com/in/jason-goldfarb",
     "footerNote": "Hosted on GitHub Pages with zero tracking scripts. Multi-part series are added here only after all parts are published on LinkedIn."
   },
+  "settings": {
+    "featuredSeriesLimit": 3
+  },
   "series": [
     {
       "id": "college-scorecard-audit",
