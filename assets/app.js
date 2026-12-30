@@ -51,9 +51,10 @@
   }
 
   /**
-   * Strict completion gate:
-   * A multi-part LinkedIn series renders on the live site ONLY when
-   * status === "published" AND every post in the series is "live" with a valid https:// LinkedIn URL.
+   * 3-state publishing gate:
+   * - "published": all parts are live with valid https:// LinkedIn URLs (no badge).
+   * - "in_progress": at least 1 part is live with an https:// LinkedIn URL (shown publicly with dateless "In Progress" badge).
+   * - "staged": hidden publicly (previewable only via ?preview=all).
    */
   function isSeriesCompleteAndPublished(item) {
     if (!item || item.status !== "published") return false;
@@ -61,6 +62,18 @@
     return item.posts.every(function (post) {
       return post && post.status === "live" && isHttpsUrl(post.linkedinUrl);
     });
+  }
+
+  function isSeriesInProgress(item) {
+    if (!item || item.status !== "in_progress") return false;
+    if (!Array.isArray(item.posts) || item.posts.length === 0) return false;
+    return item.posts.some(function (post) {
+      return post && post.status === "live" && isHttpsUrl(post.linkedinUrl);
+    });
+  }
+
+  function isSeriesPublic(item) {
+    return isSeriesCompleteAndPublished(item) || isSeriesInProgress(item);
   }
 
   function isStandalonePublished(item) {
@@ -71,7 +84,7 @@
     const list = (state.data && state.data.series) || [];
     return list
       .filter(function (item) {
-        return state.previewAll ? true : isSeriesCompleteAndPublished(item);
+        return state.previewAll ? true : isSeriesPublic(item);
       })
       .slice()
       .sort(function (a, b) {
@@ -107,24 +120,24 @@
     const entries = [];
 
     getVisibleSeries().forEach(function (series) {
-      const staged = !isSeriesCompleteAndPublished(series);
+      const isPublicSeries = isSeriesPublic(series);
       (series.posts || []).forEach(function (post) {
         const isLive = post.status === "live" && isHttpsUrl(post.linkedinUrl);
-        if (!state.previewAll && (!isLive || staged)) return;
+        if (!state.previewAll && (!isLive || !isPublicSeries)) return;
         entries.push({
           rowId: "",
           sortDate: post.publishedDate || series.completedDate || "",
-          displayDate: formatIsoDate(post.publishedDate),
+          displayDate: isLive ? formatIsoDate(post.publishedDate) : "Up next",
           eyebrow: (series.seriesLabel + " · Part " + pad2(post.part) + " · " + series.category).toUpperCase(),
           category: series.category,
           title: post.title,
           summary: post.summary,
           linkedinUrl: isLive ? post.linkedinUrl : "",
-          externalLabel: post.repoAssetLabel || "View Repository",
-          externalUrl: post.repoAssetUrl || series.repoUrl,
+          externalLabel: isLive || state.previewAll ? (post.repoAssetLabel || "View Repository") : "",
+          externalUrl: isLive || state.previewAll ? (post.repoAssetUrl || series.repoUrl) : "",
           preferExternalPrimary: false,
           projectTargetId: series.id,
-          staged: staged || !isLive
+          staged: !isPublicSeries || !isLive
         });
       });
     });
@@ -290,7 +303,21 @@
   }
 
   function buildSeriesCard(item, index, total) {
-    const staged = !isSeriesCompleteAndPublished(item);
+    const staged = !isSeriesPublic(item);
+    const inProgress = isSeriesInProgress(item);
+    const posts = Array.isArray(item.posts) ? item.posts : [];
+    const liveCount = posts.filter(function (p) {
+      return p.status === "live" && isHttpsUrl(p.linkedinUrl);
+    }).length;
+    const heldAssetUrls = new Set();
+    if (!state.previewAll) {
+      posts.forEach(function (p) {
+        if (!(p.status === "live" && isHttpsUrl(p.linkedinUrl)) && p.repoAssetUrl) {
+          heldAssetUrls.add(p.repoAssetUrl);
+        }
+      });
+    }
+
     const card = el("article", "dossier-card" + (staged ? " is-staged" : ""));
     card.id = item.id;
 
@@ -303,6 +330,10 @@
     const metaRight = el("div", "card-meta-right");
     if (staged) {
       metaRight.appendChild(el("span", "staged-badge", "Staged"));
+    } else if (inProgress) {
+      metaRight.appendChild(
+        el("span", "in-progress-badge", "In Progress · " + liveCount + " of " + posts.length)
+      );
     }
     metaRight.appendChild(el("span", "", item.displayDate));
     metaRight.appendChild(el("span", "meta-sep", "·"));
@@ -331,18 +362,22 @@
     const takeaway = buildTakeawayBox(item.takeawayHeading, item.highlights);
     if (takeaway) details.appendChild(takeaway);
 
-    if (Array.isArray(item.posts) && item.posts.length > 0) {
+    if (posts.length > 0) {
       const postsWrap = el("div", "series-posts");
-      postsWrap.appendChild(
-        el("div", "series-posts-heading", "Series Posts (" + item.posts.length + " parts)")
-      );
+      const partsLabel = inProgress
+        ? "Series Posts (" + liveCount + " of " + posts.length + " live)"
+        : "Series Posts (" + posts.length + " parts)";
+      postsWrap.appendChild(el("div", "series-posts-heading", partsLabel));
       const ul = el("ul", "post-list");
 
-      item.posts.forEach(function (post) {
+      posts.forEach(function (post) {
+        const isLive = post.status === "live" && isHttpsUrl(post.linkedinUrl);
         const li = el("li", "post-row");
         const meta = el("div", "post-meta");
         meta.appendChild(el("span", "post-part", "Part " + pad2(post.part)));
-        meta.appendChild(el("span", "post-date", formatIsoDate(post.publishedDate)));
+        meta.appendChild(
+          el("span", "post-date", isLive || state.previewAll ? formatIsoDate(post.publishedDate) : "Up next")
+        );
         li.appendChild(meta);
 
         const body = el("div", "post-body");
@@ -350,17 +385,24 @@
         body.appendChild(el("p", "post-summary", post.summary));
 
         const actions = el("div", "post-actions");
-        if (post.status === "live" && isHttpsUrl(post.linkedinUrl)) {
+        if (isLive) {
           actions.appendChild(
             externalLink(post.linkedinUrl, "Read on LinkedIn \u2197", "post-link-primary")
           );
-        } else {
+          if (isHttpsUrl(post.repoAssetUrl)) {
+            actions.appendChild(
+              externalLink(post.repoAssetUrl, (post.repoAssetLabel || "Notebook") + " \u2197", "post-link-secondary")
+            );
+          }
+        } else if (state.previewAll) {
           actions.appendChild(el("span", "post-upcoming-pill", "Scheduled " + formatIsoDate(post.publishedDate)));
-        }
-        if (isHttpsUrl(post.repoAssetUrl)) {
-          actions.appendChild(
-            externalLink(post.repoAssetUrl, (post.repoAssetLabel || "Notebook") + " \u2197", "post-link-secondary")
-          );
+          if (isHttpsUrl(post.repoAssetUrl)) {
+            actions.appendChild(
+              externalLink(post.repoAssetUrl, (post.repoAssetLabel || "Notebook") + " \u2197", "post-link-secondary")
+            );
+          }
+        } else {
+          actions.appendChild(el("span", "post-upcoming-pill", "Up next"));
         }
         body.appendChild(actions);
         li.appendChild(body);
@@ -371,13 +413,14 @@
       details.appendChild(postsWrap);
     }
 
-    if (Array.isArray(item.secondaryLinks) && item.secondaryLinks.length > 0) {
+    const visibleSecondaryLinks = (item.secondaryLinks || []).filter(function (lnk) {
+      return isHttpsUrl(lnk.url) && !heldAssetUrls.has(lnk.url);
+    });
+    if (visibleSecondaryLinks.length > 0) {
       const extra = el("div", "details-extra-links");
       extra.appendChild(el("span", "details-extra-label", "Notebooks & Docs:"));
-      item.secondaryLinks.forEach(function (lnk) {
-        if (isHttpsUrl(lnk.url)) {
-          extra.appendChild(externalLink(lnk.url, lnk.label + " \u2197", "secondary-link"));
-        }
+      visibleSecondaryLinks.forEach(function (lnk) {
+        extra.appendChild(externalLink(lnk.url, lnk.label + " \u2197", "secondary-link"));
       });
       details.appendChild(extra);
     }
@@ -391,14 +434,19 @@
     const quickActions = el("div", "card-actions");
     quickActions.appendChild(externalLink(item.repoUrl, "View Repo \u2197", "btn-primary"));
 
-    (item.posts || []).forEach(function (post) {
-      if (post.status === "live" && isHttpsUrl(post.linkedinUrl)) {
+    posts.forEach(function (post) {
+      const isLive = post.status === "live" && isHttpsUrl(post.linkedinUrl);
+      if (isLive) {
         quickActions.appendChild(
           externalLink(post.linkedinUrl, "Part " + post.part + " \u2197", "secondary-link")
         );
-      } else if (isHttpsUrl(post.repoAssetUrl)) {
+      } else if (state.previewAll && isHttpsUrl(post.repoAssetUrl)) {
         quickActions.appendChild(
           externalLink(post.repoAssetUrl, "Part " + post.part + " Code \u2197", "secondary-link")
+        );
+      } else {
+        quickActions.appendChild(
+          el("span", "part-upcoming-inline", "Part " + post.part + " · Up next")
         );
       }
     });
@@ -521,7 +569,8 @@
   }
 
   function buildEarlierSeriesRow(item) {
-    const staged = !isSeriesCompleteAndPublished(item);
+    const staged = !isSeriesPublic(item);
+    const inProgress = isSeriesInProgress(item);
     const row = el("article", "ledger-row" + (staged ? " is-staged-row" : ""));
     row.id = item.id;
     row.appendChild(el("div", "ledger-date", item.displayDate));
@@ -533,6 +582,8 @@
     );
     if (staged) {
       eyebrowRow.appendChild(el("span", "staged-badge", "Staged"));
+    } else if (inProgress) {
+      eyebrowRow.appendChild(el("span", "in-progress-badge", "In Progress"));
     }
     body.appendChild(eyebrowRow);
 
@@ -999,7 +1050,7 @@
 
   function init() {
     bindEvents();
-    fetch("data/portfolio.json?v=20261229-4", { cache: "no-cache" })
+    fetch("data/portfolio.json?v=20261229-5", { cache: "no-cache" })
       .then(function (resp) {
         if (!resp.ok) throw new Error("Failed to load portfolio data (" + resp.status + ")");
         return resp.json();

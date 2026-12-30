@@ -10,7 +10,7 @@
     "ogFooterRight": "Python · AWS · Databricks · MLflow · AutoML",
     "githubUrl": "https://github.com/jasongoldfarb",
     "linkedinUrl": "https://www.linkedin.com/in/jason-goldfarb",
-    "footerNote": "Hosted on GitHub Pages with zero tracking scripts. Multi-part series are added here only after all parts are published on LinkedIn."
+    "footerNote": "Hosted on GitHub Pages with zero tracking scripts. Multi-part series appear here once Part 1 is live on LinkedIn."
   },
   "settings": {
     "featuredSeriesLimit": 3
@@ -20,7 +20,7 @@
       "id": "college-scorecard-audit",
       "seriesLabel": "Series 01",
       "category": "Model Validation",
-      "status": "staged",
+      "status": "in_progress",
       "displayDate": "Dec 2026",
       "completedDate": "2026-12-30",
       "title": "College Scorecard Validation Audit",

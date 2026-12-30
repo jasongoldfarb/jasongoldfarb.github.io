@@ -22,7 +22,8 @@ PORTFOLIO_PATH = ROOT / "data" / "portfolio.json"
 INDEX_PATH = ROOT / "index.html"
 APP_JS_PATH = ROOT / "assets" / "app.js"
 
-VALID_SERIES_STATUSES = {"published", "staged"}
+VALID_SERIES_STATUSES = {"published", "in_progress", "staged"}
+VALID_STANDALONE_STATUSES = {"published", "staged"}
 VALID_POST_STATUSES = {"live", "upcoming"}
 ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 EM_DASH = "\u2014"
@@ -116,6 +117,8 @@ def validate_portfolio_data(data: dict[str, Any]) -> list[str]:
             errors.append(f"{prefix}.posts must be a non-empty list.")
             continue
 
+        live_count = 0
+        upcoming_count = 0
         for p_idx, post in enumerate(posts):
             p_prefix = f"{prefix}.posts[{p_idx}]"
             if not isinstance(post, dict):
@@ -131,8 +134,12 @@ def validate_portfolio_data(data: dict[str, Any]) -> list[str]:
                 errors.append(f"{p_prefix}.publishedDate must match YYYY-MM-DD; got {post['publishedDate']!r}.")
             if post.get("repoAssetUrl") and not _is_https_url(post.get("repoAssetUrl")):
                 errors.append(f"{p_prefix}.repoAssetUrl must be an https:// URL when provided.")
-            if p_status == "live" and not _is_https_url(post.get("linkedinUrl")):
-                errors.append(f"{p_prefix} is marked 'live' but is missing a valid https:// linkedinUrl.")
+            if p_status == "live":
+                live_count += 1
+                if not _is_https_url(post.get("linkedinUrl")):
+                    errors.append(f"{p_prefix} is marked 'live' but is missing a valid https:// linkedinUrl.")
+            elif p_status == "upcoming":
+                upcoming_count += 1
 
             # Strict completion gate: a published series cannot contain any non-live post
             if status == "published":
@@ -147,6 +154,18 @@ def validate_portfolio_data(data: dict[str, Any]) -> list[str]:
                         f"but {p_prefix} (Part {post.get('part')}) is missing an https:// linkedinUrl."
                     )
 
+        if status == "in_progress":
+            if live_count == 0:
+                errors.append(
+                    f"In-progress gate failed: {prefix} ({item.get('id')}) is 'in_progress' "
+                    f"but has 0 live posts (keep it 'staged' until Part 1 is live)."
+                )
+            if upcoming_count == 0:
+                errors.append(
+                    f"In-progress gate failed: {prefix} ({item.get('id')}) has all posts live "
+                    f"(flip its status from 'in_progress' to 'published')."
+                )
+
     # 4. Standalone projects checks
     standalone_list = data.get("standalone")
     if not isinstance(standalone_list, list):
@@ -159,8 +178,8 @@ def validate_portfolio_data(data: dict[str, Any]) -> list[str]:
             errors.append(f"{prefix} must be an object.")
             continue
         _check_unique_id(item, prefix)
-        if item.get("status") not in VALID_SERIES_STATUSES:
-            errors.append(f"{prefix}.status must be one of {sorted(VALID_SERIES_STATUSES)}.")
+        if item.get("status") not in VALID_STANDALONE_STATUSES:
+            errors.append(f"{prefix}.status must be one of {sorted(VALID_STANDALONE_STATUSES)}.")
         for req in ("eyebrowLabel", "category", "displayDate", "title", "subtitle"):
             if not isinstance(item.get(req), str) or not item[req].strip():
                 errors.append(f"{prefix}.{req} must be a non-empty string.")
@@ -270,22 +289,35 @@ def run_self_test(base_data: dict[str, Any]) -> None:
         f"Expected featuredSeriesLimit error; got {errs_limit}"
     )
 
-    print("Self-test passed (5/5 assertions).")
+    # Test 6: An in_progress series with 0 live posts must fail
+    broken_in_prog = copy.deepcopy(base_data)
+    broken_in_prog["series"][1]["status"] = "in_progress"
+    errs_in_prog = validate_portfolio_data(broken_in_prog)
+    assert any("In-progress gate failed" in e for e in errs_in_prog), (
+        f"Expected in-progress gate error; got {errs_in_prog}"
+    )
+
+    print("Self-test passed (6/6 assertions).")
 
 
 def print_summary(data: dict[str, Any]) -> None:
     print("\nPortfolio Status Summary")
     print("-" * 58)
     pub_series = [s for s in data.get("series", []) if s.get("status") == "published"]
-    staged_series = [s for s in data.get("series", []) if s.get("status") != "published"]
+    inprog_series = [s for s in data.get("series", []) if s.get("status") == "in_progress"]
+    staged_series = [s for s in data.get("series", []) if s.get("status") == "staged"]
     pub_standalone = [s for s in data.get("standalone", []) if s.get("status") == "published"]
     archive_items = data.get("archive", [])
 
-    print(f"LinkedIn Series    : {len(pub_series)} LIVE, {len(staged_series)} STAGED")
+    print(
+        f"LinkedIn Series    : {len(pub_series)} LIVE, "
+        f"{len(inprog_series)} IN PROGRESS, {len(staged_series)} STAGED"
+    )
     for s in data.get("series", []):
         live_posts = sum(1 for p in s.get("posts", []) if p.get("status") == "live")
         total_posts = len(s.get("posts", []))
-        tag = "LIVE  " if s.get("status") == "published" else "STAGED"
+        st = s.get("status")
+        tag = "LIVE  " if st == "published" else ("INPRG " if st == "in_progress" else "STAGED")
         print(f"  [{tag}] {s['id']} ({live_posts}/{total_posts} posts live)")
 
     print(f"Standalone Projects: {len(pub_standalone)} LIVE")

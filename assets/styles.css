@@ -458,6 +458,28 @@ button:focus-visible {
   color: var(--accent);
 }
 
+.in-progress-badge {
+  display: inline-block;
+  padding: 0.12rem 0.52rem;
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-pill);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.part-upcoming-inline {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 0.14rem 0.55rem;
+}
+
 .meta-sep {
   color: var(--connector);
 }

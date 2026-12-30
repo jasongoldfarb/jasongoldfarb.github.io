@@ -15,14 +15,17 @@ Matches the warm-editorial LinkedIn carousel aesthetic using a strict 8-color pa
 - Secondary ink: `#59656B`
 - Hairlines and borders: `#E5E1DA`
 
-## 30-Second Publishing Workflow (When a LinkedIn Series Finishes)
+## 30-Second Publishing Workflow (As a LinkedIn Series Launches and Wraps)
 
-Multi-part LinkedIn series stay hidden on the live public page until **all parts** are live and the series is marked `"published"`.
+Multi-part LinkedIn series follow a clean 3-state lifecycle:
+- `"staged"`: Unstarted future series (hidden publicly; visible via `?preview=all`).
+- `"in_progress"`: Shown publicly as soon as Part 1 is live, with a dateless `In Progress · X of Y` badge and `Up next` labels on remaining parts (holding unposted notebook links until each part publishes).
+- `"published"`: Shown cleanly with no badge once **all parts** are `"live"` with valid LinkedIn URLs.
 
 1. Open `data/portfolio.json`.
-2. For each post in the completed series, paste the LinkedIn post URL into `"linkedinUrl"` and change `"status"` from `"upcoming"` to `"live"`.
-3. Update `"publishedDate"` (`YYYY-MM-DD`) if needed.
-4. Change the series top-level `"status"` from `"staged"` to `"published"`.
+2. When Part 1 goes live, paste its LinkedIn URL into `"linkedinUrl"`, set that post's `"status"` to `"live"`, and flip the series `"status"` from `"staged"` to `"in_progress"`.
+3. As subsequent parts go live, paste each LinkedIn URL and set `"status": "live"`. Once the final part is live, flip the series `"status"` to `"published"`.
+4. Bump the `?v=` query parameter in `index.html` and `assets/app.js` if you want browsers to refresh immediately.
 5. Validate before committing:
    ```bash
    python3 scripts/validate_portfolio.py --self-test
