@@ -42,9 +42,9 @@
       ],
       "takeawayHeading": "Key findings",
       "highlights": [
-        "Reconciles 2,068 institutions in historical prediction scope down to 1,856 schools with reported Fall 2019 6-year completion outcomes.",
-        "Separates core four-year colleges from 245 associate-predominant bachelor's-granting institutions (136 public community colleges, 69 private nonprofit, 40 private for-profit).",
-        "Evaluates five-fold AutoGluon ensembles against logistic regression using paired bootstraps, transfer-out sensitivity, and anonymized institutional error slices."
+        "Audits 1,903 bachelor's-granting colleges descriptively (1,658 core four-year, 136 public community colleges, 109 private associate-predominant) before locking onto the frozen 2019-20 cohort of 1,856 schools.",
+        "0.906 overall ROC-AUC hides a 100% false-positive rate (10 of 10) on public associate-predominant colleges clearing the 50% completion cutoff.",
+        "Across 5,000 paired bootstraps, domain features did not beat naive AutoGluon (97.2% agreement, 1,804 of 1,856 schools), leading into Part 3 transfer-out and error-slice analysis."
       ],
       "stack": [
         "Python",
@@ -57,9 +57,9 @@
       "posts": [
         {
           "part": 1,
-          "title": "Exploratory Audit and Data Dictionary Traps",
-          "summary": "Unpacking institution scope waterfalls, mismatched cohort release years, and student-population differences across four-year and bachelor's-granting community colleges.",
-          "publishedDate": "2026-12-22",
+          "title": "Two Traps in College Scorecard Data (Before AutoML)",
+          "summary": "Unpacking institution scope waterfalls (245 associate-predominant schools), the Pell denominator flip (32.6% vs. 42.9%), and mismatched Cohort Map timelines before fitting a model.",
+          "publishedDate": "2026-12-28",
           "status": "live",
           "linkedinUrl": "https://lnkd.in/p/gPkhScnf",
           "repoAssetLabel": "Part 1 Notebook",
@@ -67,9 +67,9 @@
         },
         {
           "part": 2,
-          "title": "AutoML Benchmark and Paired Bootstrap Audit",
-          "summary": "Comparing naive and domain-aware AutoGluon tabular stacks across five cross-validation folds, matched flag rates, and sector rank sensitivity.",
-          "publishedDate": "2026-12-26",
+          "title": "Why a 0.906 AutoML Model Flagged an Entire Sector",
+          "summary": "Five-fold out-of-fold audit across 1,856 schools showing 100% false positives (10 of 10) on passing public community colleges and 97.2% agreement between naive and domain-aware AutoGluon.",
+          "publishedDate": "2026-12-29",
           "status": "live",
           "linkedinUrl": "https://lnkd.in/p/g7ndDh6D",
           "repoAssetLabel": "Part 2 Notebook",
@@ -238,8 +238,8 @@
       "eyebrowLabel": "Standalone Sandbox",
       "category": "Model Validation",
       "status": "published",
-      "displayDate": "Nov 2026",
-      "publishedDate": "2026-11-28",
+      "displayDate": "Dec 2026",
+      "publishedDate": "2026-12-01",
       "title": "Selective Admissions Model Validation and Escalation Sandbox",
       "subtitle": "A hands-on Python simulation showing why strong headline accuracy can still miss subgroup blind spots, and how a small human-in-the-loop review band catches wrongful auto-rejections.",
       "repoUrl": "https://github.com/jasongoldfarb/admissions-validation-sandbox",
@@ -278,7 +278,7 @@
       "badge": "LinkedIn Essay",
       "category": "Model Validation",
       "displayDate": "Nov 2026",
-      "sortDate": "2026-11-20",
+      "sortDate": "2026-11-24",
       "title": "Selection Bias, Propensity Score Matching, and Revisiting Published Results",
       "summary": "Revisiting a peer-reviewed cross-sectional thesis finding with longitudinal data and propensity score matching, plus four questions to test before trusting any dataset or model.",
       "linkedinUrl": "https://lnkd.in/p/g6w__x4f"
@@ -288,7 +288,7 @@
       "badge": "LinkedIn Essay",
       "category": "Mentorship & Enablement",
       "displayDate": "Mar 2026",
-      "sortDate": "2026-03-15",
+      "sortDate": "2026-03-14",
       "title": "Developing Early-Career Data Science Talent in the Age of AI",
       "summary": "Why messy exploratory work builds intuition you cannot prompt your way into, and three intentional ways to coach judgment, adaptability, and critical thinking.",
       "linkedinUrl": "https://lnkd.in/p/gaPSmu36"
