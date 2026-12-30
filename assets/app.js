@@ -127,7 +127,7 @@
         entries.push({
           rowId: "",
           sortDate: post.publishedDate || series.completedDate || "",
-          displayDate: isLive ? formatIsoDate(post.publishedDate) : "Up next",
+          displayDate: isLive || state.previewAll ? formatIsoDate(post.publishedDate) : "Up next",
           eyebrow: (series.seriesLabel + " · Part " + pad2(post.part) + " · " + series.category).toUpperCase(),
           category: series.category,
           title: post.title,
@@ -880,7 +880,10 @@
             externalLink(post.linkedinUrl, "Read on LinkedIn \u2197", "post-link-primary")
           );
         } else {
-          actions.appendChild(el("span", "post-upcoming-pill", "Scheduled " + post.displayDate));
+          const pillText = post.displayDate && post.displayDate !== "Up next"
+            ? "Scheduled " + post.displayDate
+            : "Up next";
+          actions.appendChild(el("span", "post-upcoming-pill", pillText));
         }
         if (isHttpsUrl(post.externalUrl)) {
           actions.appendChild(
@@ -1050,7 +1053,7 @@
 
   function init() {
     bindEvents();
-    fetch("data/portfolio.json?v=20261229-5", { cache: "no-cache" })
+    fetch("data/portfolio.json?v=20261230-1", { cache: "no-cache" })
       .then(function (resp) {
         if (!resp.ok) throw new Error("Failed to load portfolio data (" + resp.status + ")");
         return resp.json();

@@ -20,7 +20,7 @@
       "id": "college-scorecard-audit",
       "seriesLabel": "Series 01",
       "category": "Model Validation",
-      "status": "in_progress",
+      "status": "published",
       "displayDate": "Dec 2026",
       "completedDate": "2026-12-30",
       "title": "College Scorecard Validation Audit",
@@ -44,7 +44,7 @@
       "highlights": [
         "Audits 1,903 bachelor's-granting colleges descriptively (1,658 core four-year, 136 public community colleges, 109 private associate-predominant) before locking onto the frozen 2019-20 cohort of 1,856 schools.",
         "0.906 overall ROC-AUC hides a 100% false-positive rate (10 of 10) on public associate-predominant colleges clearing the 50% completion cutoff.",
-        "Across 5,000 paired bootstraps, domain features did not beat naive AutoGluon (97.2% agreement, 1,804 of 1,856 schools), leading into Part 3 transfer-out and error-slice analysis."
+        "Across 5,000 paired bootstraps, domain features did not beat naive AutoGluon (97.2% agreement, 1,804 of 1,856 schools); Part 3 examines transfer-out sensitivity, error slices, and anonymized institutional archetypes."
       ],
       "stack": [
         "Python",
@@ -80,8 +80,8 @@
           "title": "Transfer-Out Sensitivity, Error Slices, and Archetypes",
           "summary": "Examining how transfer-out outcomes reshape completion risk across sectors and where models disagree on anonymized institutional archetypes.",
           "publishedDate": "2026-12-30",
-          "status": "upcoming",
-          "linkedinUrl": "",
+          "status": "live",
+          "linkedinUrl": "https://lnkd.in/p/gEupt4zK",
           "repoAssetLabel": "Part 3 Notebook",
           "repoAssetUrl": "https://github.com/jasongoldfarb/college-scorecard-validation-audit/blob/main/notebooks/part3_error_slices_and_archetypes.ipynb"
         }

@@ -247,6 +247,8 @@ def run_self_test(base_data: dict[str, Any]) -> None:
     # Test 1: Publishing an incomplete series (upcoming post) must fail
     broken_upcoming = copy.deepcopy(base_data)
     broken_upcoming["series"][0]["status"] = "published"
+    broken_upcoming["series"][0]["posts"][-1]["status"] = "upcoming"
+    broken_upcoming["series"][0]["posts"][-1]["linkedinUrl"] = ""
     errs_upcoming = validate_portfolio_data(broken_upcoming)
     assert any("Completion gate failed" in e for e in errs_upcoming), (
         f"Expected completion gate error for upcoming post; got {errs_upcoming}"
@@ -291,7 +293,10 @@ def run_self_test(base_data: dict[str, Any]) -> None:
 
     # Test 6: An in_progress series with 0 live posts must fail
     broken_in_prog = copy.deepcopy(base_data)
-    broken_in_prog["series"][1]["status"] = "in_progress"
+    broken_in_prog["series"][0]["status"] = "in_progress"
+    for p in broken_in_prog["series"][0]["posts"]:
+        p["status"] = "upcoming"
+        p["linkedinUrl"] = ""
     errs_in_prog = validate_portfolio_data(broken_in_prog)
     assert any("In-progress gate failed" in e for e in errs_in_prog), (
         f"Expected in-progress gate error; got {errs_in_prog}"
