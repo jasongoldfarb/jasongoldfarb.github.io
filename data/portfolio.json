@@ -1,12 +1,12 @@
 {
   "profile": {
     "name": "Jason Goldfarb, Ph.D.",
-    "eyebrow": "Reusable ML Frameworks · Model Rigor · Mentorship",
+    "eyebrow": "Reusable ML Frameworks · Statistical Rigor · Mentorship",
     "headerLabel": "13+ Yrs · 7 U.S. Patents",
     "tagline": "Practical Python tools, honest model testing, and reproducible data science you can run yourself.",
     "aboutHeading": "About",
-    "aboutText": "I have spent more than 13 years in data science building reusable Python pipelines, testing whether models actually hold up, and mentoring students and analysts along the way. Trained in Applied Statistics (and co-inventor on 7 U.S. patents), I use this site to share my finished open-source projects, talks, and LinkedIn write-ups.",
-    "ogCardHeading": "Reusable ML Pipelines, Honest Validation, and Mentoring",
+    "aboutText": "I have spent more than 13 years in data science building reusable Python pipelines, testing whether models actually hold up, and mentoring students and analysts along the way. I hold a Ph.D. in Higher Education (quantitative methods) and an M.S. in Applied Statistics, and I'm a co-inventor on 7 U.S. patents. I use this site to share my finished open-source projects, talks, and LinkedIn write-ups.",
+    "ogCardHeading": "Reusable ML Frameworks, Statistical Rigor, and Mentorship",
     "ogFooterRight": "Python · AWS · Databricks · MLflow · AutoML",
     "githubUrl": "https://github.com/jasongoldfarb",
     "linkedinUrl": "https://www.linkedin.com/in/jason-goldfarb",

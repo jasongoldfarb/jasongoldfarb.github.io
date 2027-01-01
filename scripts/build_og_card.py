@@ -123,9 +123,9 @@ def build_og_card() -> Path:
     # Rounded white editorial callout card (inset by pad so outer edge aligns flush with left/right margins)
     pad = 0.010
     card_x = left + pad
-    card_y = 0.195 + pad
+    card_y = 0.182 + pad
     card_w = (right - left) - 2 * pad
-    card_h = 0.295 - 2 * pad
+    card_h = 0.328 - 2 * pad
     card = FancyBboxPatch(
         (card_x, card_y),
         card_w,
@@ -148,7 +148,7 @@ def build_og_card() -> Path:
         )
     )
 
-    card_heading = profile.get("ogCardHeading", "Reusable ML Systems, Model Rigor, and Mentorship").upper()
+    card_heading = profile.get("ogCardHeading", "Reusable ML Frameworks, Statistical Rigor, and Mentorship").upper()
     ax.text(
         card_x + 0.038,
         card_y + card_h - 0.028,

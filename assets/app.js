@@ -1053,7 +1053,7 @@
 
   function init() {
     bindEvents();
-    fetch("data/portfolio.json?v=20261230-1", { cache: "no-cache" })
+    fetch("data/portfolio.json?v=20270101-1", { cache: "no-cache" })
       .then(function (resp) {
         if (!resp.ok) throw new Error("Failed to load portfolio data (" + resp.status + ")");
         return resp.json();
