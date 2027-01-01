@@ -231,15 +231,83 @@ def validate_portfolio_data(data: dict[str, Any]) -> list[str]:
     return errors
 
 
-def check_repo_text_files() -> list[str]:
+def check_repo_text_files(data: dict[str, Any]) -> list[str]:
     errors: list[str] = []
+    contents: dict[Path, str] = {}
     for path in (INDEX_PATH, APP_JS_PATH):
         if not path.exists():
             errors.append(f"Missing expected file: {path.relative_to(ROOT)}")
             continue
         content = path.read_text(encoding="utf-8")
+        contents[path] = content
         if EM_DASH in content:
             errors.append(f"Em dash found in {path.relative_to(ROOT)}; please remove it.")
+
+    index_html = contents.get(INDEX_PATH, "")
+    app_js = contents.get(APP_JS_PATH, "")
+    if index_html and app_js:
+        errors.extend(validate_sync_consistency(data, index_html, app_js))
+    return errors
+
+
+def validate_sync_consistency(
+    data: dict[str, Any], index_html: str, app_js: str
+) -> list[str]:
+    """Verify cache-busting ?v= parity and static profile fallback alignment."""
+    errors: list[str] = []
+
+    # 1. Cache-busting ?v= tags across index.html (CSS, JS, favicons, OG/Twitter images) and app.js
+    expected_assets = [
+        ("favicon.svg", r"assets/favicon\.svg\?v=([0-9A-Za-z._-]+)"),
+        ("favicon-32x32.png", r"assets/favicon-32x32\.png\?v=([0-9A-Za-z._-]+)"),
+        ("og:image", r'property="og:image"\s+content="[^"]+\?v=([0-9A-Za-z._-]+)"'),
+        ("twitter:image", r'name="twitter:image"\s+content="[^"]+\?v=([0-9A-Za-z._-]+)"'),
+        ("styles.css", r"assets/styles\.css\?v=([0-9A-Za-z._-]+)"),
+        ("app.js", r"assets/app\.js\?v=([0-9A-Za-z._-]+)"),
+    ]
+    versions: dict[str, str] = {}
+    for label, pattern in expected_assets:
+        match = re.search(pattern, index_html)
+        if not match:
+            errors.append(f"Missing ?v= cache-busting token for {label} in index.html.")
+        else:
+            versions[f"index.html:{label}"] = match.group(1)
+
+    js_match = re.search(r"data/portfolio\.json\?v=([0-9A-Za-z._-]+)", app_js)
+    if not js_match:
+        errors.append("Missing ?v= cache-busting token for data/portfolio.json in assets/app.js.")
+    else:
+        versions["assets/app.js:portfolio.json"] = js_match.group(1)
+
+    unique_versions = set(versions.values())
+    if len(unique_versions) > 1:
+        summary = ", ".join(f"{k}={v}" for k, v in versions.items())
+        errors.append(f"Mismatched ?v= cache-busting tokens across files: {summary}")
+
+    # 2. Static fallback profile fields in index.html must stay aligned with data/portfolio.json
+    profile = data.get("profile", {})
+    fallback_checks = [
+        ("profile-eyebrow", "eyebrow", True),
+        ("profile-label", "headerLabel", True),
+        ("profile-tagline", "tagline", False),
+        ("about-text", "aboutText", False),
+    ]
+    for elem_id, json_key, ignore_case in fallback_checks:
+        expected = profile.get(json_key)
+        if not isinstance(expected, str) or not expected.strip():
+            continue
+        m = re.search(rf'id="{elem_id}"[^>]*>([^<]+)<', index_html)
+        if not m:
+            errors.append(f"Could not locate static fallback element #{elem_id} in index.html.")
+            continue
+        actual = m.group(1).strip()
+        lhs = actual.lower() if ignore_case else actual
+        rhs = expected.strip().lower() if ignore_case else expected.strip()
+        if lhs != rhs:
+            errors.append(
+                f"Static fallback #{elem_id} in index.html is out of sync with profile.{json_key} in data/portfolio.json."
+            )
+
     return errors
 
 
@@ -302,7 +370,24 @@ def run_self_test(base_data: dict[str, Any]) -> None:
         f"Expected in-progress gate error; got {errs_in_prog}"
     )
 
-    print("Self-test passed (6/6 assertions).")
+    # Test 7: Mismatched ?v= cache-busting tag between index.html and app.js must fail
+    index_html = INDEX_PATH.read_text(encoding="utf-8")
+    app_js = APP_JS_PATH.read_text(encoding="utf-8")
+    mismatched_js = re.sub(r"portfolio\.json\?v=[0-9A-Za-z._-]+", "portfolio.json?v=19990101-0", app_js)
+    errs_ver = validate_sync_consistency(base_data, index_html, mismatched_js)
+    assert any("Mismatched ?v=" in e for e in errs_ver), (
+        f"Expected cache-busting mismatch error; got {errs_ver}"
+    )
+
+    # Test 8: Out-of-sync static profile fallback in index.html must fail
+    drifted_data = copy.deepcopy(base_data)
+    drifted_data["profile"]["headerLabel"] = "99+ Yrs · 99 U.S. Patents"
+    errs_sync = validate_sync_consistency(drifted_data, index_html, app_js)
+    assert any("out of sync" in e for e in errs_sync), (
+        f"Expected profile fallback sync error; got {errs_sync}"
+    )
+
+    print("Self-test passed (8/8 assertions).")
 
 
 def print_summary(data: dict[str, Any]) -> None:
@@ -352,7 +437,7 @@ def main() -> int:
         print(f"ERROR: Could not parse {PORTFOLIO_PATH}: {exc}", file=sys.stderr)
         return 1
 
-    errors = validate_portfolio_data(data) + check_repo_text_files()
+    errors = validate_portfolio_data(data) + check_repo_text_files(data)
     if errors:
         print("Validation FAILED:", file=sys.stderr)
         for err in errors:
